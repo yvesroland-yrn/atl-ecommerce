@@ -15,7 +15,12 @@ class QuoteController extends Controller
         $project = $request->projet ? Project::where('slug', $request->projet)->first() : null;
         $subject = $product ? "Devis : {$product->title}" : ($project ? "Projet similaire à : {$project->title}" : '');
 
+        if (! $subject && $request->filled('sujet')) {
+            $subject = mb_substr((string) $request->sujet, 0, 150);
+        }
+
         return view('quotes.create', [
+            'prefill' => mb_substr((string) $request->input('besoin', ''), 0, 2000),
             'product' => $product,
             'project' => $project,
             'subject' => $subject,

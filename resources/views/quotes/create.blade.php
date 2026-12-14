@@ -18,7 +18,7 @@
         <div><label class="label">E-mail</label><input class="input" type="email" name="email" value="{{ old('email', $user?->email) }}"></div>
         <div><label class="label">Ville / commune</label><input class="input" name="city" value="{{ old('city') }}"></div>
         <div><label class="label">Objet *</label><input class="input" name="subject" value="{{ old('subject', $subject) }}" required placeholder="ex. Équipement de 3 bureaux"></div>
-        <div class="sm:col-span-2"><label class="label">Votre besoin *</label><textarea class="input" name="message" rows="6" required placeholder="Quantités, lieu, délais, contraintes…">{{ old('message') }}</textarea></div>
+        <div class="sm:col-span-2"><label class="label">Votre besoin *</label><textarea class="input" name="message" rows="6" required placeholder="Quantités, lieu, délais, contraintes…">{{ old('message', $prefill ?? '') }}</textarea></div>
         <div class="sm:col-span-2"><button class="btn-primary text-base px-6 py-3">Envoyer ma demande</button></div>
     </form>
 </div>

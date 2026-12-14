@@ -19,6 +19,7 @@ Route::get('/categorie/{category}', [CatalogController::class, 'index'])->name('
 Route::get('/media/produits/{product}', [\App\Http\Controllers\MediaController::class, 'product'])->name('media.product');
 Route::get('/media/realisations/{project}', [\App\Http\Controllers\MediaController::class, 'project'])->name('media.project');
 Route::get('/produit/{product}', [CatalogController::class, 'show'])->name('product.show');
+Route::get('/quel-climatiseur', \App\Http\Controllers\AcAdvisorController::class)->name('ac.advisor');
 Route::get('/realisations', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/realisations/{project}', [ProjectController::class, 'show'])->name('projects.show');
 Route::get('/devis', [QuoteController::class, 'create'])->name('quotes.create');

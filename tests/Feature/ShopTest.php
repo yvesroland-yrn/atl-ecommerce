@@ -193,4 +193,16 @@ class ShopTest extends TestCase
         $this->actingAs($admin)->patch(route('admin.customers.wholesale', $user), ['status' => 'valide'])->assertRedirect();
         $this->assertTrue($user->fresh()->isWholesaler());
     }
+
+    public function test_ac_advisor_lists_air_conditioners_with_btu(): void
+    {
+        $p = $this->product(5, 185000);
+        $p->update(['title' => 'Climatiseur split 1 CV', 'specs' => "Puissance : 9 000 BTU (1 CV)"]);
+        $this->product(5, 50000); // sans BTU : ignoré
+
+        $this->get('/quel-climatiseur')->assertOk()
+            ->assertSee('Quel climatiseur')
+            ->assertSee('Climatiseur split 1 CV')->assertSee('u0022btu\u0022:9000', false);
+        $this->get('/devis?sujet=Climatisation&besoin=Salon+de+30+m2')->assertOk()->assertSee('Salon de 30 m2');
+    }
 }

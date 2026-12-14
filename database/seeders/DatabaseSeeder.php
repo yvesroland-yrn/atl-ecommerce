@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
         $items = [
             ['Climatisation', 'Climatiseur split 1 CV', 'ATL Electronics', 'ATL-AC09', 185000, 210000, 15, true, '24 mois', 'Climatiseur mural silencieux pour chambres et petits bureaux.', "Puissance : 9 000 BTU (1 CV)\nSurface : jusqu'à 15 m²\nGaz : R410A\nTélécommande : oui"],
             ['Climatisation', 'Climatiseur split 1,5 CV Inverter', 'ATL Electronics', 'ATL-AC12INV', 265000, 295000, 10, true, '24 mois', 'Technologie Inverter : jusqu\'à 40 % d\'économie d\'électricité.', "Puissance : 12 000 BTU (1,5 CV)\nSurface : jusqu'à 25 m²\nGaz : R32\nMode : froid / déshumidification"],
+            ['Climatisation', 'Climatiseur split 3 CV Inverter', 'ATL Electronics', 'ATL-AC24INV', 465000, 520000, 4, false, '24 mois', 'Grande puissance Inverter pour grands salons, open spaces et boutiques.', "Puissance : 24 000 BTU (3 CV)\nSurface : jusqu'à 45 m²\nGaz : R32\nMode : froid / déshumidification"],
             ['Climatisation', 'Climatiseur split 2 CV', 'ATL Electronics', 'ATL-AC18', 345000, null, 6, false, '24 mois', 'Pour salons, salles de réunion et commerces.', "Puissance : 18 000 BTU (2 CV)\nSurface : jusqu'à 35 m²\nGaz : R410A"],
             ['TV & audio', 'Téléviseur LED 43" Full HD', 'ATL Electronics', 'ATL-TV43', 175000, 199000, 12, true, '12 mois', 'Image Full HD, tuner TNT intégré et ports HDMI/USB.', "Taille : 43 pouces\nRésolution : 1920 × 1080\nTNT : DVB-T2\nPorts : 2 HDMI, 2 USB"],
             ['TV & audio', 'Smart TV 55" 4K UHD', 'ATL Electronics', 'ATL-TV55S', 395000, null, 5, true, '12 mois', 'Applications, Wi-Fi intégré et image 4K HDR.', "Taille : 55 pouces\nRésolution : 3840 × 2160\nSystème : Android TV\nWi-Fi : oui"],
@@ -78,6 +79,7 @@ class DatabaseSeeder extends Seeder
             'Climatiseur split 1 CV' => 'https://images.unsplash.com/photo-1762341123870-d706f257a12e?w=800&q=80&auto=format&fit=crop',
             'Climatiseur split 1,5 CV Inverter' => 'https://images.unsplash.com/photo-1718203862467-c33159fdc504?w=800&q=80&auto=format&fit=crop',
             'Climatiseur split 2 CV' => 'https://images.unsplash.com/photo-1776860150250-757406c52438?w=800&q=80&auto=format&fit=crop',
+            'Climatiseur split 3 CV Inverter' => 'https://images.unsplash.com/photo-1718203862467-c33159fdc504?w=800&q=80&auto=format&fit=crop',
             'Téléviseur LED 43" Full HD' => 'https://images.unsplash.com/photo-1567690187548-f07b1d7bf5a9?w=800&q=80&auto=format&fit=crop',
             'Smart TV 55" 4K UHD' => 'https://images.unsplash.com/photo-1646861039459-fd9e3aabf3fb?w=800&q=80&auto=format&fit=crop',
             'Barre de son 2.1 Bluetooth' => 'https://images.unsplash.com/photo-1604914416956-38b08c516877?w=800&q=80&auto=format&fit=crop',

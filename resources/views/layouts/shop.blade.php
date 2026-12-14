@@ -43,6 +43,7 @@
                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM2 2h3.3l.9 4H21l-2.7 9.4a2 2 0 0 1-1.9 1.5H8.2a2 2 0 0 1-2-1.6L3.7 4H2z"/></svg>
                 @if($cartCount)<span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-amber-400 text-slate-900 text-[11px] font-bold">{{ $cartCount }}</span>@endif
             </a>
+            <a href="{{ route('ac.advisor') }}" class="hidden lg:inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 font-semibold whitespace-nowrap {{ request()->routeIs('ac.advisor') ? 'bg-brand-700 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100' }}">❄ Quel climatiseur ?</a>
             <a href="{{ route('quotes.create') }}" class="icon-btn hidden sm:grid" title="Demander un devis" aria-label="Demander un devis">
                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
             </a>
@@ -62,6 +63,7 @@
                 <a href="{{ route('catalog.category', $c) }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->route('category')?->id === $c->id ? 'bg-brand-50 text-brand-700' : '' }}">{{ $c->name }}</a>
             @endforeach
             <span class="hidden md:block flex-1"></span>
+            <a href="{{ route('ac.advisor') }}" class="lg:hidden px-3 py-1.5 rounded-full whitespace-nowrap font-semibold bg-brand-50 text-brand-700">❄ Quel climatiseur ?</a>
             <a href="{{ route('projects.index') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->routeIs('projects.*') ? 'bg-brand-50 text-brand-700' : '' }}">Réalisations</a>
             <a href="{{ route('quotes.create') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200">Demander un devis</a>
         </div>

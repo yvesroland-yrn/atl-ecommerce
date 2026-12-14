@@ -32,6 +32,7 @@
 
 @php
     $tiles = [
+        ['Quel climatiseur ?', 'Calcul gratuit en 30 s', route('ac.advisor'), '<path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/>'],
         ['Demander un devis', 'Réponse sous 48 h', route('quotes.create'), '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'],
         ['Nos réalisations', 'Projets livrés', route('projects.index'), '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>'],
         ['Livraison', fcfa(config('shop.shipping_fee')).' à Abidjan', route('pages.terms'), '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'],
@@ -64,6 +65,19 @@
                 </a>
             @endforeach
         </div>
+    </section>
+
+    <section>
+        <a href="{{ route('ac.advisor') }}" class="group relative overflow-hidden flex flex-col sm:flex-row sm:items-center gap-4 rounded-3xl bg-linear-to-r from-brand-950 to-brand-700 text-white px-6 py-6 sm:px-8">
+            <span class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/5"></span>
+            <span class="w-14 h-14 shrink-0 grid place-items-center rounded-2xl bg-amber-400 text-brand-950 text-3xl">❄</span>
+            <span class="flex-1">
+                <span class="block text-xs font-bold uppercase tracking-wide text-amber-300">Assistant climatisation gratuit</span>
+                <span class="block text-xl sm:text-2xl font-extrabold">Quelle puissance pour votre pièce ? Réponse en 30 secondes.</span>
+                <span class="block text-sm text-white/75 mt-1">Surface, soleil, nombre de personnes : on calcule les BTU et on vous propose le bon climatiseur ATL.</span>
+            </span>
+            <span class="btn-accent shrink-0 group-hover:scale-105 transition">Calculer maintenant</span>
+        </a>
     </section>
 
     <section x-data>
