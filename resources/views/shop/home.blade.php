@@ -2,7 +2,7 @@
 @section('content')
 @php
     $slides = [
-        ['eyebrow' => 'Climatisation', 'title' => 'Restez au frais', 'accent' => 'avec ATL Electronics', 'text' => 'Climatiseurs split et Inverter, livrés et installés par nos techniciens, avec garantie 24 mois.', 'cta' => 'Voir les climatiseurs', 'url' => route('catalog.category', 'climatisation'), 'from' => '#0b0542', 'to' => '#1800a6', 'slug' => 'climatisation'],
+        ['eyebrow' => 'Climatisation', 'title' => 'Restez au frais', 'accent' => 'avec ATL Electronics', 'text' => 'Climatiseurs split et Inverter, livrés et installés par nos techniciens, avec garantie 24 mois.', 'cta' => 'Voir les climatiseurs', 'url' => route('catalog.category', 'climatisation'), 'from' => '#0b0542', 'to' => '#1800a6', 'slug' => 'climatisation', 'product' => 'climatiseur-split-15-cv-inverter'],
         ['eyebrow' => 'TV & électroménager', 'title' => 'Équipez votre maison,', 'accent' => 'au meilleur prix', 'text' => 'Téléviseurs, réfrigérateurs, congélateurs et machines à laver, livrés à Abidjan ou à retirer gratuitement.', 'cta' => 'Voir le catalogue', 'url' => route('catalog'), 'from' => '#13086b', 'to' => '#3517c9', 'slug' => 'tv-audio'],
         ['eyebrow' => 'Nos réalisations', 'title' => 'Des projets', 'accent' => 'livrés clés en main', 'text' => 'Climatisation de bureaux, centrales solaires, équipement d’hôtels : découvrez ce que nous avons réalisé.', 'cta' => 'Voir nos réalisations', 'url' => route('projects.index'), 'from' => '#0f172a', 'to' => '#15038a', 'slug' => 'energie-solaire'],
     ];
@@ -13,6 +13,10 @@
     $slidePhoto = function (array $s) {
         if ($s['slug'] === 'energie-solaire') {
             return \App\Models\Project::published()->latest('completed_on')->get()->first(fn ($p) => $p->imageSrc())?->imageSrc();
+        }
+        // Photo choisie pour le bandeau (sans marque concurrente visible), sinon le premier produit de la catégorie.
+        if (! empty($s['product']) && ($p = \App\Models\Product::where('slug', $s['product'])->first()) && $p->imageSrc()) {
+            return $p->imageSrc();
         }
         $cat = \App\Models\Category::where('slug', $s['slug'])->first();
 
