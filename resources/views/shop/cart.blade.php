@@ -1,0 +1,39 @@
+@extends('layouts.shop')
+@section('title', 'Panier')
+@section('content')
+<div class="max-w-5xl mx-auto px-4 mt-6">
+    <h1 class="text-3xl font-bold mb-6">Mon panier</h1>
+    @if($lines->isEmpty())
+        <div class="card p-10 text-center">
+            <p class="text-slate-500">Votre panier est vide.</p>
+            <a href="{{ route('catalog') }}" class="btn-primary mt-4">Découvrir le catalogue</a>
+        </div>
+    @else
+        <div class="grid lg:grid-cols-3 gap-6 items-start">
+            <div class="lg:col-span-2 card divide-y divide-slate-100">
+                @foreach($lines as $line)
+                    <div class="p-4 flex gap-4 items-center">
+                        <a href="{{ route('product.show', $line->product) }}" class="w-16 shrink-0"><x-cover :product="$line->product" /></a>
+                        <div class="flex-1 min-w-0">
+                            <a href="{{ route('product.show', $line->product) }}" class="font-semibold hover:text-amber-700">{{ $line->product->title }}</a>
+                            <p class="text-sm text-slate-500">{{ fcfa($line->product->price) }} · {{ $line->product->stock }} en stock</p>
+                        </div>
+                        <form method="POST" action="{{ route('cart.update', $line->product) }}" class="flex items-center gap-1">
+                            @csrf @method('PATCH')
+                            <input type="number" name="quantity" min="0" max="{{ $line->product->stock }}" value="{{ $line->quantity }}" class="input w-16! text-center" onchange="this.form.submit()" aria-label="Quantité">
+                        </form>
+                        <p class="w-28 text-right font-semibold">{{ fcfa($line->total) }}</p>
+                        <form method="POST" action="{{ route('cart.remove', $line->product) }}">@csrf @method('DELETE')<button class="text-slate-400 hover:text-red-600 px-2" aria-label="Retirer">✕</button></form>
+                    </div>
+                @endforeach
+            </div>
+            <div class="card p-5 space-y-3">
+                <div class="flex justify-between"><span>Sous-total</span><span class="font-semibold">{{ fcfa($subtotal) }}</span></div>
+                <p class="text-xs text-slate-500">Frais de livraison calculés à l'étape suivante ({{ fcfa(config('shop.shipping_fee')) }} ou gratuit en retrait boutique).</p>
+                <a href="{{ route('checkout') }}" class="btn-primary w-full py-3 text-base">Passer la commande</a>
+                <a href="{{ route('catalog') }}" class="btn-light w-full">Continuer mes achats</a>
+            </div>
+        </div>
+    @endif
+</div>
+@endsection

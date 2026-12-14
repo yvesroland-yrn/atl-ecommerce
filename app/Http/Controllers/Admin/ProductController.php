@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class ProductController extends Controller
+{
+    public function index(Request $request)
+    {
+        $products = Product::with('category')->search($request->q)
+            ->when($request->category, fn ($q, $id) => $q->where('category_id', $id))
+            ->orderBy('title')->paginate(20)->withQueryString();
+
+        return view('admin.products.index', ['products' => $products, 'categories' => Category::orderBy('position')->get()]);
+    }
+
+    public function create()
+    {
+        return view('admin.products.form', ['product' => new Product(['is_published' => true]), 'categories' => Category::orderBy('position')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+        Product::create($data + ['slug' => $this->uniqueSlug($data['title'])]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produit créé.');
+    }
+
+    public function edit(Product $product)
+    {
+        return view('admin.products.form', ['product' => $product, 'categories' => Category::orderBy('position')->get()]);
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $data = $this->validated($request);
+        if ($data['title'] !== $product->title) {
+            $data['slug'] = $this->uniqueSlug($data['title'], $product->id);
+        }
+        $product->update($data);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produit modifié.');
+    }
+
+    public function destroy(Product $product)
+    {
+        $product->delete();
+
+        return redirect()->route('admin.products.index')->with('success', 'Produit supprimé.');
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'author' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'isbn' => ['nullable', 'string', 'max:20'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'price' => ['required', 'integer', 'min:0'],
+            'old_price' => ['nullable', 'integer', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'image_url' => ['nullable', 'url', 'max:500'],
+        ]);
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['is_published'] = $request->boolean('is_published');
+
+        return $data;
+    }
+
+    private function uniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'produit';
+        $slug = $base;
+        $i = 2;
+        while (Product::where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+}

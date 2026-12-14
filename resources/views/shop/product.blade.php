@@ -1,0 +1,45 @@
+@extends('layouts.shop')
+@section('title', $product->title)
+@section('description', \Illuminate\Support\Str::limit($product->description, 150))
+@section('content')
+<div class="max-w-6xl mx-auto px-4 mt-6">
+    <nav class="text-sm text-slate-500 mb-6"><a href="{{ route('catalog') }}" class="hover:underline">Catalogue</a>@if($product->category) › <a href="{{ route('catalog.category', $product->category) }}" class="hover:underline">{{ $product->category->name }}</a>@endif</nav>
+    <div class="grid md:grid-cols-5 gap-10">
+        <div class="md:col-span-2"><x-cover :product="$product" size="lg" /></div>
+        <div class="md:col-span-3">
+            <h1 class="text-3xl font-bold leading-tight">{{ $product->title }}</h1>
+            @if($product->author)<p class="text-lg text-slate-600 mt-1">{{ $product->author }}</p>@endif
+            @php([$label, $class] = $product->availability())
+            <span class="badge {{ $class }} mt-4">{{ $label }}</span>
+            <div class="mt-4 flex items-baseline gap-3">
+                <span class="text-3xl font-extrabold">{{ fcfa($product->price) }}</span>
+                @if($product->old_price && $product->old_price > $product->price)<span class="text-lg text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
+            </div>
+            @if($product->inStock())
+                <form method="POST" action="{{ route('cart.add', $product) }}" class="mt-6 flex gap-3" x-data="{ q: 1 }">
+                    @csrf
+                    <div class="flex items-center border border-slate-300 rounded-lg bg-white">
+                        <button type="button" class="px-3 py-2" @click="q = Math.max(1, q - 1)">−</button>
+                        <input name="quantity" type="number" min="1" max="{{ $product->stock }}" x-model.number="q" class="w-14 text-center outline-none">
+                        <button type="button" class="px-3 py-2" @click="q = Math.min({{ $product->stock }}, q + 1)">+</button>
+                    </div>
+                    <button class="btn-primary text-base px-6">🛒 Ajouter au panier</button>
+                </form>
+            @else
+                <p class="mt-6 text-red-600 font-medium">Cet article est momentanément indisponible. Contactez-nous pour le commander.</p>
+            @endif
+            @if($product->description)<div class="mt-8 text-slate-700 leading-relaxed whitespace-pre-line">{{ $product->description }}</div>@endif
+            <dl class="mt-8 grid grid-cols-2 gap-3 text-sm card p-4">
+                @if($product->publisher)<div><dt class="text-slate-500">Éditeur</dt><dd class="font-medium">{{ $product->publisher }}</dd></div>@endif
+                @if($product->isbn)<div><dt class="text-slate-500">ISBN</dt><dd class="font-medium">{{ $product->isbn }}</dd></div>@endif
+                @if($product->category)<div><dt class="text-slate-500">Rayon</dt><dd class="font-medium">{{ $product->category->name }}</dd></div>@endif
+                <div><dt class="text-slate-500">Livraison</dt><dd class="font-medium">{{ fcfa(config('shop.shipping_fee')) }} ou retrait gratuit</dd></div>
+            </dl>
+        </div>
+    </div>
+    @if($related->isNotEmpty())
+        <h2 class="text-2xl font-bold mt-16 mb-5">Dans le même rayon</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">@foreach($related as $p)<x-product-card :product="$p" />@endforeach</div>
+    @endif
+</div>
+@endsection

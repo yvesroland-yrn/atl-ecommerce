@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Services\OrderService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class OrderController extends Controller
+{
+    public function index(Request $request)
+    {
+        $orders = Order::with('user')->withCount('items')
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->q, fn ($q, $t) => $q->where(fn ($w) => $w->where('number', 'like', "%{$t}%")->orWhere('customer_name', 'like', "%{$t}%")->orWhere('phone', 'like', "%{$t}%")))
+            ->latest()->paginate(20)->withQueryString();
+
+        return view('admin.orders.index', compact('orders'));
+    }
+
+    public function show(Order $order)
+    {
+        $order->load('items.product', 'user');
+
+        return view('admin.orders.show', compact('order'));
+    }
+
+    public function updateStatus(Request $request, Order $order, OrderService $orders)
+    {
+        $data = $request->validate(['status' => ['required', Rule::in(array_keys(Order::STATUSES))]]);
+        $orders->changeStatus($order, $data['status']);
+
+        return back()->with('success', 'Statut mis à jour : '.Order::STATUSES[$data['status']][0].'.');
+    }
+}

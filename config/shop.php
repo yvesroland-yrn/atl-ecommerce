@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'shipping_fee' => (int) env('SHOP_SHIPPING_FEE', 1000),
+    'phone' => env('SHOP_PHONE', '+225 07 00 00 00 00'),
+    'whatsapp' => env('SHOP_WHATSAPP', '2250700000000'),
+    'email' => env('SHOP_EMAIL', 'contact@librairie-atl.ci'),
+    'address' => env('SHOP_ADDRESS', 'Abidjan, Côte d\'Ivoire'),
+    'hours' => env('SHOP_HOURS', 'Lundi – samedi, 8 h – 19 h'),
+];

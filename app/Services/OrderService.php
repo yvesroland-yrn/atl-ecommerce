@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class OrderService
+{
+    /**
+     * Crée la commande à partir du panier : prix relus en base, stock vérifié et réservé dans une transaction.
+     *
+     * @param  array<int, int>  $items  product_id => quantité
+     */
+    public function place(User $user, array $items, array $data): Order
+    {
+        if (! $items) {
+            throw ValidationException::withMessages(['cart' => 'Votre panier est vide.']);
+        }
+
+        return DB::transaction(function () use ($user, $items, $data) {
+            $products = Product::whereIn('id', array_keys($items))->lockForUpdate()->get()->keyBy('id');
+
+            $subtotal = 0;
+            foreach ($items as $id => $qty) {
+                $product = $products[$id] ?? null;
+                if (! $product || ! $product->is_published) {
+                    throw ValidationException::withMessages(['cart' => 'Un article de votre panier n\'est plus disponible.']);
+                }
+                if ($product->stock < $qty) {
+                    throw ValidationException::withMessages(['cart' => "Stock insuffisant pour « {$product->title} » ({$product->stock} disponible(s))."]);
+                }
+                $subtotal += $product->price * $qty;
+            }
+
+            $shipping = $data['delivery_method'] === 'livraison' ? config('shop.shipping_fee') : 0;
+
+            $order = Order::create([
+                'number' => $this->nextNumber(),
+                'user_id' => $user->id,
+                'status' => 'en_attente',
+                'delivery_method' => $data['delivery_method'],
+                'customer_name' => $data['customer_name'],
+                'phone' => $data['phone'],
+                'address' => $data['address'] ?? null,
+                'city' => $data['city'] ?? null,
+                'subtotal' => $subtotal,
+                'shipping_fee' => $shipping,
+                'total' => $subtotal + $shipping,
+                'payment_method' => $data['delivery_method'] === 'livraison' ? 'a_la_livraison' : 'en_boutique',
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            foreach ($items as $id => $qty) {
+                $product = $products[$id];
+                $order->items()->create([
+                    'product_id' => $id,
+                    'title' => $product->title,
+                    'unit_price' => $product->price,
+                    'quantity' => $qty,
+                    'line_total' => $product->price * $qty,
+                ]);
+                $product->decrement('stock', $qty);
+            }
+
+            return $order;
+        });
+    }
+
+    /** Change le statut ; une annulation remet les articles en stock (une seule fois). */
+    public function changeStatus(Order $order, string $status): Order
+    {
+        return DB::transaction(function () use ($order, $status) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ($order->status === $status) {
+                return $order;
+            }
+            if ($order->status === 'annulee') {
+                throw ValidationException::withMessages(['status' => 'Une commande annulée ne peut plus changer de statut.']);
+            }
+
+            if ($status === 'annulee') {
+                foreach ($order->items as $item) {
+                    if ($item->product_id) {
+                        Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                    }
+                }
+            }
+
+            $order->update(['status' => $status]);
+
+            return $order;
+        });
+    }
+
+    private function nextNumber(): string
+    {
+        $prefix = 'CMD-'.now()->format('Ymd').'-';
+        $last = Order::where('number', 'like', $prefix.'%')->lockForUpdate()->orderByDesc('number')->value('number');
+        $seq = $last ? ((int) substr($last, -4)) + 1 : 1;
+
+        return $prefix.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+    }
+}

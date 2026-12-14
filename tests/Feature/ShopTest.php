@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ShopTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function product(int $stock = 10, int $price = 5000): Product
+    {
+        return Product::create(['title' => 'Livre '.uniqid(), 'slug' => 'livre-'.uniqid(), 'price' => $price, 'stock' => $stock, 'is_published' => true]);
+    }
+
+    private function customer(): User
+    {
+        return User::create(['name' => 'Client Test', 'email' => 'client'.uniqid().'@test.local', 'phone' => '0700000000', 'password' => 'password']);
+    }
+
+    private function admin(): User
+    {
+        $u = User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => 'password']);
+        $u->forceFill(['is_admin' => true])->save();
+
+        return $u;
+    }
+
+    public function test_customer_can_register(): void
+    {
+        $this->post('/inscription', ['name' => 'Awa', 'email' => 'awa@test.local', 'phone' => '0102030405', 'password' => 'secret123', 'password_confirmation' => 'secret123'])
+            ->assertRedirect();
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'awa@test.local', 'is_admin' => false]);
+    }
+
+    public function test_full_order_flow_reserves_stock(): void
+    {
+        $product = $this->product(10, 4000);
+        $user = $this->customer();
+
+        $this->post(route('cart.add', $product), ['quantity' => 3])->assertRedirect();
+        $this->get('/panier')->assertOk()->assertSee($product->title)->assertSee('12 000 FCFA');
+
+        $this->actingAs($user)->post('/commande', [
+            'customer_name' => 'Client Test', 'phone' => '0700000000', 'delivery_method' => 'livraison',
+            'address' => 'Rue 12', 'city' => 'Cocody',
+        ])->assertRedirect();
+
+        $order = Order::first();
+        $this->assertSame(7, $product->fresh()->stock);
+        $this->assertSame(12000 + config('shop.shipping_fee'), $order->total);
+        $this->assertMatchesRegularExpression('/^CMD-\d{8}-0001$/', $order->number);
+        $this->assertSame([], session('cart', []));
+
+        $this->actingAs($user)->get('/mon-compte/commandes')->assertOk()->assertSee($order->number);
+    }
+
+    public function test_pickup_is_free_and_needs_no_address(): void
+    {
+        $product = $this->product(5, 3000);
+        $user = $this->customer();
+        $this->actingAs($user)->post(route('cart.add', $product));
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait'])->assertRedirect();
+        $this->assertSame(3000, Order::first()->total);
+    }
+
+    public function test_delivery_requires_address(): void
+    {
+        $product = $this->product();
+        $user = $this->customer();
+        $this->actingAs($user)->post(route('cart.add', $product));
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'livraison'])
+            ->assertSessionHasErrors(['address', 'city']);
+    }
+
+    public function test_out_of_stock_product_cannot_be_added_to_cart(): void
+    {
+        $product = $this->product(0);
+        $this->post(route('cart.add', $product))->assertSessionHas('error');
+        $this->assertSame([], session('cart', []));
+    }
+
+    public function test_checkout_requires_login(): void
+    {
+        $this->get('/commande')->assertRedirect('/connexion');
+    }
+
+    public function test_customer_only_sees_own_orders(): void
+    {
+        $product = $this->product();
+        $owner = $this->customer();
+        $other = $this->customer();
+        $this->actingAs($owner)->post(route('cart.add', $product));
+        $this->actingAs($owner)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait']);
+        $order = Order::first();
+
+        $this->actingAs($other)->get(route('account.orders.show', $order))->assertNotFound();
+    }
+
+    public function test_admin_status_change_and_cancellation_restores_stock(): void
+    {
+        $product = $this->product(5);
+        $user = $this->customer();
+        $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 2]);
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait']);
+        $order = Order::first();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->patch(route('admin.orders.status', $order), ['status' => 'confirmee'])->assertRedirect();
+        $this->actingAs($user)->get(route('account.orders.show', $order))->assertSee('Confirmée');
+
+        $this->actingAs($admin)->patch(route('admin.orders.status', $order), ['status' => 'annulee']);
+        $this->assertSame(5, $product->fresh()->stock);
+        $this->actingAs($admin)->patch(route('admin.orders.status', $order), ['status' => 'livree'])->assertSessionHasErrors('status');
+    }
+
+    public function test_customer_cannot_access_admin(): void
+    {
+        $this->actingAs($this->customer())->get('/admin')->assertForbidden();
+    }
+
+    public function test_all_pages_render_with_demo_data(): void
+    {
+        $this->seed();
+        $product = Product::first();
+        $category = Category::first();
+        foreach (['/', '/catalogue', '/catalogue?q=kourouma&sort=prix_asc', "/categorie/{$category->slug}", "/livre/{$product->slug}", '/panier',
+            '/a-propos', '/contact', '/conditions-de-vente', '/connexion', '/inscription', '/mot-de-passe-oublie'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $client = User::where('email', 'client@atl.test')->first();
+        $order = $client->orders()->first();
+        foreach (['/mon-compte/commandes', "/mon-compte/commandes/{$order->number}", '/mon-compte/profil'] as $url) {
+            $this->actingAs($client)->get($url)->assertOk();
+        }
+        $this->actingAs($client)->post(route('cart.add', $product));
+        $this->actingAs($client)->get('/commande')->assertOk();
+
+        $admin = User::where('is_admin', true)->first();
+        foreach (['/admin', '/admin/commandes', "/admin/commandes/{$order->number}", '/admin/produits', '/admin/produits/create',
+            "/admin/produits/{$product->slug}/edit", '/admin/categories', '/admin/clients'] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+    }
+}
