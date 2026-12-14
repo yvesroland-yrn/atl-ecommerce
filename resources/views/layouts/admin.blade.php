@@ -75,5 +75,30 @@
         @yield('content')
     </main>
 </div>
+{{-- Confirmation avant suppression / annulation (déclenchée par x-admin.actions) --}}
+<div x-data="{ open: false, url: '', name: '', warning: '', label: 'Supprimer', method: 'DELETE' }"
+     @confirm-action.window="Object.assign($data, $event.detail, { open: true }); $nextTick(() => $refs.cancel.focus())"
+     @keydown.escape.window="open = false" x-show="open" x-cloak class="fixed inset-0 z-[60] grid place-items-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50" @click="open = false"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6" x-show="open" x-transition role="dialog" aria-modal="true">
+        <div class="flex gap-4">
+            <span class="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-red-100 text-red-600">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            </span>
+            <div class="min-w-0">
+                <h2 class="text-lg font-bold" x-text="label + ' ?'"></h2>
+                <p class="text-sm text-slate-600 mt-1">Vous allez <span x-text="label.toLowerCase()"></span> <b x-text="name"></b>.</p>
+                <p class="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-3" x-show="warning" x-text="warning"></p>
+                <p class="text-xs text-slate-500 mt-3" x-show="label === 'Supprimer'">Cette action est définitive.</p>
+            </div>
+        </div>
+        <form method="POST" :action="url" class="mt-6 flex justify-end gap-2">
+            @csrf
+            <input type="hidden" name="_method" :value="method">
+            <button type="button" class="btn-light" x-ref="cancel" @click="open = false">Retour</button>
+            <button class="btn-danger" x-text="label"></button>
+        </form>
+    </div>
+</div>
 </body>
 </html>

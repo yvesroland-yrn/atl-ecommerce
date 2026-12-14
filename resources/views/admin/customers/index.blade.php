@@ -16,7 +16,7 @@
         <tbody>
         @forelse($customers as $c)
             <tr>
-                <td class="font-medium">{{ $c->name }}@if($c->company)<span class="block text-xs text-slate-500">{{ $c->company }}</span>@endif</td>
+                <td><a href="{{ route('admin.customers.show', $c) }}" class="font-medium hover:text-brand-700">{{ $c->name }}</a>@if($c->company)<span class="block text-xs text-slate-500">{{ $c->company }}</span>@endif</td>
                 <td>
                     @if($c->account_type === 'grossiste')
                         @php($w = ['en_attente' => ['À valider', 'bg-amber-100 text-amber-800'], 'valide' => ['Grossiste', 'bg-indigo-100 text-indigo-700'], 'refuse' => ['Refusé', 'bg-red-100 text-red-700']][$c->wholesale_status] ?? ['Grossiste', 'bg-slate-100'])
@@ -25,9 +25,11 @@
                         <span class="text-slate-500 text-xs">Particulier</span>
                     @endif
                 </td>
-                <td>{{ $c->email }}</td><td>{{ $c->phone ?? '—' }}</td><td>{{ $c->created_at->format('d/m/Y') }}</td>
+                <td>{{ $c->email }}</td><td class="whitespace-nowrap">@if($c->phone)<a href="tel:{{ $c->phoneTel() }}" class="hover:text-brand-700">{{ $c->phone }}</a>@else — @endif</td><td>{{ $c->created_at->format('d/m/Y') }}</td>
                 <td class="text-right"><a class="hover:underline" href="{{ route('admin.orders.index', ['q' => $c->name]) }}">{{ $c->orders_count }}</a></td><td class="text-right">{{ fcfa($c->spent ?? 0) }}</td>
                 <td class="text-right whitespace-nowrap">
+                    <x-admin.actions class="mb-1" :show="route('admin.customers.show', $c)" :edit="route('admin.customers.edit', $c)" :delete="route('admin.customers.destroy', $c)" :name="'le compte de '.$c->name"
+                        :warning="$c->orders_count ? 'Ce client a des commandes : la suppression sera refusée pour garder l\'historique.' : null" />
                     @if($c->account_type === 'grossiste')
                         @if($c->wholesale_status !== 'valide')
                             <form method="POST" action="{{ route('admin.customers.wholesale', $c) }}" class="inline">@csrf @method('PATCH')<input type="hidden" name="status" value="valide"><button class="btn-primary px-3! py-1! text-xs">Valider</button></form>

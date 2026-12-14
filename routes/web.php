@@ -60,19 +60,26 @@ Route::middleware('auth')->group(function () {
 // Administration de la boutique
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
-    Route::resource('produits', Admin\ProductController::class)->parameters(['produits' => 'product'])->names('products')->except('show');
-    Route::get('/categories', [Admin\CategoryController::class, 'index'])->name('categories.index');
-    Route::post('/categories', [Admin\CategoryController::class, 'store'])->name('categories.store');
-    Route::put('/categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
-    Route::delete('/categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::resource('produits', Admin\ProductController::class)->parameters(['produits' => 'product'])->names('products');
+    Route::resource('categories', Admin\CategoryController::class)->except('create');
     Route::get('/commandes', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('/commandes/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/commandes/{order}/modifier', [Admin\OrderController::class, 'edit'])->name('orders.edit');
+    Route::put('/commandes/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
+    Route::delete('/commandes/{order}', [Admin\OrderController::class, 'destroy'])->name('orders.destroy');
     Route::patch('/commandes/{order}/statut', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
     Route::get('/clients', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/clients/{user}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::get('/clients/{user}/modifier', [Admin\CustomerController::class, 'edit'])->name('customers.edit');
+    Route::put('/clients/{user}', [Admin\CustomerController::class, 'update'])->name('customers.update');
+    Route::delete('/clients/{user}', [Admin\CustomerController::class, 'destroy'])->name('customers.destroy');
     Route::patch('/clients/{user}/grossiste', [Admin\CustomerController::class, 'wholesale'])->name('customers.wholesale');
-    Route::resource('realisations', Admin\ProjectController::class)->parameters(['realisations' => 'project'])->names('projects')->except('show');
+    Route::resource('realisations', Admin\ProjectController::class)->parameters(['realisations' => 'project'])->names('projects');
     Route::get('/devis', [Admin\QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/devis/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');
+    Route::get('/devis/{quote}/modifier', [Admin\QuoteController::class, 'edit'])->name('quotes.edit');
+    Route::put('/devis/{quote}', [Admin\QuoteController::class, 'update'])->name('quotes.update');
+    Route::delete('/devis/{quote}', [Admin\QuoteController::class, 'destroy'])->name('quotes.destroy');
     Route::patch('/devis/{quote}/statut', [Admin\QuoteController::class, 'updateStatus'])->name('quotes.status');
 
     // Gestion de stock (même stock que le site)

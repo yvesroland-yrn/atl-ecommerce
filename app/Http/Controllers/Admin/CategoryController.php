@@ -27,6 +27,19 @@ class CategoryController extends Controller
         return back()->with('success', 'Catégorie ajoutée.');
     }
 
+    public function show(Category $category)
+    {
+        return view('admin.categories.show', [
+            'category' => $category->loadCount('products'),
+            'products' => $category->products()->orderBy('title')->get(),
+        ]);
+    }
+
+    public function edit(Category $category)
+    {
+        return view('admin.categories.edit', compact('category'));
+    }
+
     public function update(Request $request, Category $category)
     {
         $data = $request->validate([
@@ -35,16 +48,16 @@ class CategoryController extends Controller
         ]);
         $category->update($data + ['slug' => Str::slug($data['name'])]);
 
-        return back()->with('success', 'Catégorie modifiée.');
+        return redirect()->route('admin.categories.index')->with('success', 'Catégorie modifiée.');
     }
 
     public function destroy(Category $category)
     {
         if ($category->products()->exists()) {
-            return back()->with('error', 'Cette catégorie contient des produits.');
+            return back()->with('error', "« {$category->name} » contient encore des produits : déplacez-les vers une autre catégorie avant de la supprimer.");
         }
         $category->delete();
 
-        return back()->with('success', 'Catégorie supprimée.');
+        return redirect()->route('admin.categories.index')->with('success', 'Catégorie supprimée.');
     }
 }

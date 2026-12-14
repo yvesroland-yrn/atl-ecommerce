@@ -27,7 +27,7 @@
         <div class="flex justify-between text-lg font-extrabold border-t pt-2"><span>Total</span><span>{{ fcfa($sale->total) }}</span></div>
         @if($sale->payment_method === 'especes')<div class="flex justify-between text-slate-500"><span>Reçu / rendu</span><span>{{ fcfa($sale->amount_paid) }} / {{ fcfa($sale->change_due) }}</span></div>@endif
         @unless($sale->isCancelled())
-            <form method="POST" action="{{ route('admin.sales.cancel', $sale) }}" onsubmit="return confirm('Annuler cette vente et remettre les articles en stock ?')" class="pt-3">@csrf<button class="text-red-600 hover:underline">Annuler la vente</button></form>
+            <x-admin.actions class="justify-start! pt-3" :delete="route('admin.sales.cancel', $sale)" delete-label="Annuler" delete-method="POST" :name="'la vente '.$sale->number" warning="Les articles seront remis en stock. La vente reste dans l'historique, marquée annulée." />
         @endunless
     </div>
 </div>

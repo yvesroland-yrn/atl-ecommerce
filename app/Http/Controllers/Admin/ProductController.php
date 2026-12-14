@@ -39,6 +39,18 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index')->with('success', 'Produit créé.');
     }
 
+    public function show(Product $product)
+    {
+        $product->load('category', 'supplier');
+
+        return view('admin.products.show', [
+            'product' => $product,
+            'movements' => $product->movements()->with('user', 'order', 'sale', 'supplier')->latest('id')->limit(15)->get(),
+            'soldOnline' => \App\Models\OrderItem::where('product_id', $product->id)->whereHas('order', fn ($q) => $q->where('status', '!=', 'annulee'))->sum('quantity'),
+            'soldShop' => \App\Models\SaleItem::where('product_id', $product->id)->whereHas('sale', fn ($q) => $q->where('status', 'validee'))->sum('quantity'),
+        ]);
+    }
+
     public function edit(Product $product)
     {
         return view('admin.products.form', ['product' => $product, 'categories' => Category::orderBy('position')->get(), 'suppliers' => Supplier::orderBy('name')->get()]);
@@ -60,6 +72,9 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        if (\App\Models\SaleItem::where('product_id', $product->id)->exists()) {
+            return back()->with('error', "« {$product->title} » apparaît dans des ventes au comptoir : il ne peut pas être supprimé. Décochez « Publié » pour le masquer du site.");
+        }
         $product->delete();
 
         return redirect()->route('admin.products.index')->with('success', 'Produit supprimé.');

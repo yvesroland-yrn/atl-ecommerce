@@ -1,5 +1,5 @@
 <table class="tbl">
-    <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Réception</th><th class="text-right">Total</th><th>Statut</th></tr></thead>
+    <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Réception</th><th class="text-right">Total</th><th>Statut</th>@unless($compact ?? false)<th></th>@endunless</tr></thead>
     <tbody>
     @forelse($orders as $o)
         <tr class="hover:bg-slate-50">
@@ -16,9 +16,13 @@
             <td>{{ $o->delivery_method === 'livraison' ? '🚚 '.$o->city : '🏪 Retrait' }}</td>
             <td class="text-right font-semibold">{{ fcfa($o->total) }}</td>
             <td><span class="badge {{ $o->statusClass() }}">{{ $o->statusLabel() }}</span></td>
+            @unless($compact ?? false)
+            <td><x-admin.actions :show="route('admin.orders.show', $o)" :edit="route('admin.orders.edit', $o)" :delete="route('admin.orders.destroy', $o)" :name="'la commande '.$o->number"
+                :warning="in_array($o->status, ['annulee', 'livree']) ? null : 'Cette commande n\'est pas terminée : ses articles seront remis en stock avant la suppression.'" /></td>
+            @endunless
         </tr>
     @empty
-        <tr><td colspan="6" class="text-center text-slate-500 py-6">Aucune commande.</td></tr>
+        <tr><td colspan="7" class="text-center text-slate-500 py-6">Aucune commande.</td></tr>
     @endforelse
     </tbody>
 </table>

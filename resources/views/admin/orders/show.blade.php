@@ -1,5 +1,9 @@
 @extends('layouts.admin')
 @section('title', 'Commande '.$order->number)
+@section('actions')
+    <x-admin.actions :edit="route('admin.orders.edit', $order)" :delete="route('admin.orders.destroy', $order)" :name="'la commande '.$order->number"
+        :warning="in_array($order->status, ['annulee', 'livree']) ? null : 'Cette commande n\'est pas terminée : ses articles seront remis en stock avant la suppression.'" />
+@endsection
 @section('content')
 <div class="grid lg:grid-cols-3 gap-6 items-start">
     <div class="lg:col-span-2">@include('partials.order-detail')</div>

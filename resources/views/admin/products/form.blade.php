@@ -1,5 +1,6 @@
 @extends('layouts.admin')
 @section('title', $product->exists ? 'Modifier le produit' : 'Nouveau produit')
+@if($product->exists)@section('actions')<x-admin.actions :show="route('admin.products.show', $product)" :delete="route('admin.products.destroy', $product)" :name="$product->title" />@endsection @endif
 @section('content')
 <form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" class="card p-6 grid md:grid-cols-3 gap-4 max-w-5xl">
     @csrf @if($product->exists) @method('PUT') @endif
@@ -40,6 +41,5 @@
     <div class="md:col-span-3 flex gap-2"><button class="btn-primary">Enregistrer</button><a href="{{ route('admin.products.index') }}" class="btn-light">Annuler</a></div>
 </form>
 @if($product->exists)
-<form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="mt-4" onsubmit="return confirm('Supprimer ce produit ?')">@csrf @method('DELETE')<button class="text-sm text-red-600 hover:underline">Supprimer ce produit</button></form>
 @endif
 @endsection

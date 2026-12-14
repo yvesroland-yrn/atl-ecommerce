@@ -28,6 +28,14 @@ class ProjectController extends Controller
         return redirect()->route('admin.projects.index')->with('success', 'Projet ajouté.');
     }
 
+    public function show(Project $project)
+    {
+        return view('admin.projects.show', [
+            'project' => $project,
+            'quotes' => \App\Models\QuoteRequest::where('project_id', $project->id)->latest()->get(),
+        ]);
+    }
+
     public function edit(Project $project)
     {
         return view('admin.projects.form', compact('project'));

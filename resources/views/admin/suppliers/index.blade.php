@@ -13,7 +13,8 @@
                 <td>{{ $s->contact_name ?? '—' }}<div class="text-xs text-slate-500">{{ collect([$s->phone, $s->email])->filter()->join(' · ') }}</div></td>
                 <td>{{ $s->country ?? '—' }}</td>
                 <td class="text-right">{{ $s->products_count }}</td>
-                <td class="text-right whitespace-nowrap"><a href="{{ route('admin.suppliers.edit', $s) }}" class="text-brand-700 hover:underline">Modifier</a></td>
+                <td><x-admin.actions :show="route('admin.suppliers.show', $s)" :edit="route('admin.suppliers.edit', $s)" :delete="route('admin.suppliers.destroy', $s)" :name="$s->name"
+                    :warning="$s->products_count ? $s->products_count.' produit(s) ne seront plus rattachés à ce fournisseur (ils restent en stock).' : null" /></td>
             </tr>
         @empty
             <tr><td colspan="5" class="text-center text-slate-500 py-8">Aucun fournisseur.</td></tr>

@@ -13,7 +13,7 @@
 </form>
 <div class="card overflow-x-auto">
     <table class="tbl">
-        <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Articles</th><th>Paiement</th><th class="text-right">Total</th><th>Vendeur</th></tr></thead>
+        <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Articles</th><th>Paiement</th><th class="text-right">Total</th><th>Vendeur</th><th></th></tr></thead>
         <tbody>
         @forelse($sales as $s)
             <tr class="hover:bg-slate-50 {{ $s->isCancelled() ? 'opacity-60' : '' }}">
@@ -24,9 +24,13 @@
                 <td>{{ $s->paymentLabel() }}</td>
                 <td class="text-right font-semibold">{{ fcfa($s->total) }}</td>
                 <td class="text-xs text-slate-500">{{ $s->user?->name }}</td>
+                <td><x-admin.actions :show="route('admin.sales.show', $s)" :delete="$s->isCancelled() ? null : route('admin.sales.cancel', $s)" delete-label="Annuler" delete-method="POST" :name="'la vente '.$s->number"
+                    warning="Les articles seront remis en stock. La vente reste dans l'historique, marquée annulée." >
+                    <a href="{{ route('admin.sales.receipt', $s) }}" target="_blank" class="act-btn text-slate-600 hover:bg-slate-100" title="Ticket">🖨 <span>Ticket</span></a>
+                </x-admin.actions></td>
             </tr>
         @empty
-            <tr><td colspan="7" class="text-center text-slate-500 py-8">Aucune vente au comptoir pour l'instant.</td></tr>
+            <tr><td colspan="8" class="text-center text-slate-500 py-8">Aucune vente au comptoir pour l'instant.</td></tr>
         @endforelse
         </tbody>
     </table>

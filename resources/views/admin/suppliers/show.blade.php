@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 @section('title', $supplier->name)
-@section('actions')<a href="{{ route('admin.suppliers.edit', $supplier) }}" class="btn-light">Modifier</a>@endsection
+@section('actions')
+    <x-admin.actions :edit="route('admin.suppliers.edit', $supplier)" :delete="route('admin.suppliers.destroy', $supplier)" :name="$supplier->name" />
+@endsection
 @section('content')
 <div class="grid lg:grid-cols-3 gap-6">
     <div class="card p-5 space-y-1 text-sm">

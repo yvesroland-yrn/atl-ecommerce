@@ -12,7 +12,7 @@
 <div class="grid lg:grid-cols-3 gap-6 mt-6">
     <div class="card overflow-x-auto lg:col-span-2">
         <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières commandes</h2><a href="{{ route('admin.orders.index') }}" class="text-sm text-brand-700 hover:underline">Toutes</a></div>
-        @include('admin.orders.table', ['orders' => $latestOrders])
+        @include('admin.orders.table', ['orders' => $latestOrders, 'compact' => true])
     </div>
     <div class="space-y-6">
     <div class="card">

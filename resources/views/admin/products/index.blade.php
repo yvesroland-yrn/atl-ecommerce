@@ -16,15 +16,12 @@
         @foreach($products as $p)
             <tr>
                 <td class="w-12"><x-cover :product="$p" size="sm" class="w-10! rounded-lg!" /></td>
-                <td><span class="font-medium">{{ $p->title }}</span>@if($p->is_featured) <span class="badge bg-amber-100 text-amber-800">★ Mis en avant</span>@endif<div class="text-xs text-slate-500">{{ $p->brand }} {{ $p->sku }}</div></td>
+                <td><a href="{{ route('admin.products.show', $p) }}" class="font-medium hover:text-brand-700">{{ $p->title }}</a>@if($p->is_featured) <span class="badge bg-amber-100 text-amber-800">★ Mis en avant</span>@endif<div class="text-xs text-slate-500">{{ $p->brand }} {{ $p->sku }}</div></td>
                 <td>{{ $p->category?->name ?? '—' }}</td>
                 <td class="text-right">{{ fcfa($p->price) }}</td>
                 <td class="text-right font-semibold {{ $p->stock === 0 ? 'text-red-600' : ($p->stock <= 5 ? 'text-amber-600' : '') }}">{{ $p->stock }}</td>
                 <td>@if($p->is_published)<span class="badge bg-emerald-100 text-emerald-700">Publié</span>@else<span class="badge bg-slate-200 text-slate-600">Masqué</span>@endif</td>
-                <td class="text-right whitespace-nowrap">
-                    <a href="{{ route('product.show', $p) }}" target="_blank" class="text-slate-500 hover:underline">Voir</a>
-                    <a href="{{ route('admin.products.edit', $p) }}" class="text-brand-700 hover:underline ml-2">Modifier</a>
-                </td>
+                <td><x-admin.actions :show="route('admin.products.show', $p)" :edit="route('admin.products.edit', $p)" :delete="route('admin.products.destroy', $p)" :name="$p->title" /></td>
             </tr>
         @endforeach
         </tbody>

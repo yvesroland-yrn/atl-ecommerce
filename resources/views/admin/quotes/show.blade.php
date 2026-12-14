@@ -1,5 +1,8 @@
 @extends('layouts.admin')
 @section('title', 'Devis '.$quote->number)
+@section('actions')
+    <x-admin.actions :edit="route('admin.quotes.edit', $quote)" :delete="route('admin.quotes.destroy', $quote)" :name="'la demande '.$quote->number" />
+@endsection
 @section('content')
 <div class="grid lg:grid-cols-3 gap-6 items-start">
     <div class="card p-6 lg:col-span-2">

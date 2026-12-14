@@ -1,5 +1,6 @@
 @extends('layouts.admin')
 @section('title', $project->exists ? 'Modifier le projet' : 'Nouveau projet')
+@if($project->exists)@section('actions')<x-admin.actions :show="route('admin.projects.show', $project)" :delete="route('admin.projects.destroy', $project)" :name="$project->title" />@endsection @endif
 @section('content')
 <form method="POST" action="{{ $project->exists ? route('admin.projects.update', $project) : route('admin.projects.store') }}" enctype="multipart/form-data" class="card p-6 grid md:grid-cols-3 gap-4 max-w-5xl">
     @csrf @if($project->exists) @method('PUT') @endif
@@ -16,6 +17,5 @@
     <div class="md:col-span-3 flex gap-2"><button class="btn-primary">Enregistrer</button><a href="{{ route('admin.projects.index') }}" class="btn-light">Annuler</a></div>
 </form>
 @if($project->exists)
-<form method="POST" action="{{ route('admin.projects.destroy', $project) }}" class="mt-4" onsubmit="return confirm('Supprimer ce projet ?')">@csrf @method('DELETE')<button class="text-sm text-red-600 hover:underline">Supprimer ce projet</button></form>
 @endif
 @endsection

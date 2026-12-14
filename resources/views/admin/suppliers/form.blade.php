@@ -1,5 +1,6 @@
 @extends('layouts.admin')
 @section('title', $supplier->exists ? 'Modifier le fournisseur' : 'Nouveau fournisseur')
+@if($supplier->exists)@section('actions')<x-admin.actions :show="route('admin.suppliers.show', $supplier)" :delete="route('admin.suppliers.destroy', $supplier)" :name="$supplier->name" />@endsection @endif
 @section('content')
 <form method="POST" action="{{ $supplier->exists ? route('admin.suppliers.update', $supplier) : route('admin.suppliers.store') }}" class="card p-6 grid sm:grid-cols-2 gap-4 max-w-3xl">
     @csrf @if($supplier->exists) @method('PUT') @endif
@@ -11,7 +12,4 @@
     <div class="sm:col-span-2"><label class="label">Adresse</label><input class="input" name="address" value="{{ old('address', $supplier->address) }}"></div>
     <div class="sm:col-span-2 flex gap-2"><button class="btn-primary">Enregistrer</button><a href="{{ route('admin.suppliers.index') }}" class="btn-light">Annuler</a></div>
 </form>
-@if($supplier->exists)
-<form method="POST" action="{{ route('admin.suppliers.destroy', $supplier) }}" class="mt-4" onsubmit="return confirm('Supprimer ce fournisseur ?')">@csrf @method('DELETE')<button class="text-sm text-red-600 hover:underline">Supprimer ce fournisseur</button></form>
-@endif
 @endsection
