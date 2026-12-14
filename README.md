@@ -53,10 +53,10 @@ Tests : `php artisan test`. CSS/JS déjà compilés dans `public/build` (`npm in
 
 Identique à ATL Stock, avec la base `atl_shop` :
 
-1. Base MySQL externe (ex. [Aiven for MySQL](https://aiven.io/mysql) gratuit, ou [TiDB Cloud](https://tidbcloud.com)) avec une base `atl_shop`.
+1. Base MySQL externe ([TiDB Cloud Starter](https://www.pingcap.com/tidb-cloud-starter/), compatible MySQL et gratuit) avec une base `atl_shop`.
 2. Depuis votre poste : `DB_HOST=... DB_PORT=... DB_DATABASE=atl_shop DB_USERNAME=... DB_PASSWORD=... php artisan migrate --seed --force`.
 3. [vercel.com/new](https://vercel.com/new) → importer `atl-ecommerce` (Framework : **Other**).
-4. Variables d'environnement : `APP_KEY`, `APP_URL`, `APP_DEMO=true`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=atl_shop`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`, `DB_SSL_VERIFY` (`false` pour Aiven, `true` pour TiDB).
+4. Variables d'environnement : `APP_KEY`, `APP_URL`, `APP_DEMO=true`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=atl_shop`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`, `DB_SSL_VERIFY=true`.
 5. Redéployer.
 
 Sur Vercel il n'y a pas de disque persistant : les images produits sont donc des URL, les sessions sont en cookie chiffré.
