@@ -32,10 +32,10 @@
                         :warning="$c->orders_count ? 'Ce client a des commandes : la suppression sera refusée pour garder l\'historique.' : null" />
                     @if($c->account_type === 'grossiste')
                         @if($c->wholesale_status !== 'valide')
-                            <form method="POST" action="{{ route('admin.customers.wholesale', $c) }}" class="inline">@csrf @method('PATCH')<input type="hidden" name="status" value="valide"><button class="btn-primary px-3! py-1! text-xs">Valider</button></form>
+                            <form method="POST" action="{{ route('admin.customers.wholesale', $c) }}" class="inline">@csrf @method('PATCH')<input type="hidden" name="status" value="valide"><button class="btn-primary h-8! px-3! text-xs!">Valider</button></form>
                         @endif
                         @if($c->wholesale_status !== 'refuse')
-                            <form method="POST" action="{{ route('admin.customers.wholesale', $c) }}" class="inline">@csrf @method('PATCH')<input type="hidden" name="status" value="refuse"><button class="btn-light px-3! py-1! text-xs">{{ $c->wholesale_status === 'valide' ? 'Retirer' : 'Refuser' }}</button></form>
+                            <form method="POST" action="{{ route('admin.customers.wholesale', $c) }}" class="inline">@csrf @method('PATCH')<input type="hidden" name="status" value="refuse"><button class="btn-light h-8! px-3! text-xs!">{{ $c->wholesale_status === 'valide' ? 'Retirer' : 'Refuser' }}</button></form>
                         @endif
                     @endif
                 </td>

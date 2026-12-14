@@ -18,7 +18,7 @@
     <div><label class="label">Ancien prix (barré)</label><input class="input" type="number" min="0" name="old_price" value="{{ old('old_price', $product->old_price) }}"></div>
     <div><label class="label">Prix de gros (FCFA)</label><input class="input" type="number" min="0" name="wholesale_price" value="{{ old('wholesale_price', $product->wholesale_price) }}" placeholder="vide = pas de prix de gros"></div>
     <div><label class="label">Quantité minimum (prix de gros)</label><input class="input" type="number" min="1" name="wholesale_min_qty" value="{{ old('wholesale_min_qty', $product->wholesale_min_qty ?? 1) }}"></div>
-    <div class="md:col-span-3 rounded-2xl border border-slate-200 p-4 grid md:grid-cols-4 gap-4">
+    <div class="md:col-span-3 rounded-xl border border-slate-200 p-4 grid md:grid-cols-4 gap-4">
         <p class="md:col-span-4 text-sm font-semibold text-slate-700 flex items-center justify-between">Stock
             @if($product->exists)<span class="font-normal text-xs"><a class="text-brand-700 hover:underline" href="{{ route('admin.stock.entry', ['product' => $product->id]) }}">+ Entrée</a> · <a class="text-brand-700 hover:underline" href="{{ route('admin.stock.exit', ['product' => $product->id]) }}">− Sortie</a> · <a class="text-brand-700 hover:underline" href="{{ route('admin.stock.movements', ['product' => $product->id]) }}">Historique</a></span>@endif
         </p>

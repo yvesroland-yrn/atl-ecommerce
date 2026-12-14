@@ -1,6 +1,6 @@
 @props(['model', 'label' => 'Photo'])
 {{-- Photo : téléversement depuis l'ordinateur OU lien (URL). Le fichier téléversé est prioritaire. --}}
-<div class="md:col-span-3 rounded-2xl border border-slate-200 p-4" x-data="{ url: @js(old('image_url', $model->image_url)), preview: @js($model->imageSrc()), uploaded: @js((bool) $model->image_mime), remove: false,
+<div class="md:col-span-3 rounded-xl border border-slate-200 p-4" x-data="{ url: @js(old('image_url', $model->image_url)), preview: @js($model->imageSrc()), uploaded: @js((bool) $model->image_mime), remove: false,
         pick(e) { const f = e.target.files[0]; if (f) { this.preview = URL.createObjectURL(f); this.remove = false; } } }">
     <p class="label">{{ $label }}</p>
     <div class="flex flex-col sm:flex-row gap-4">

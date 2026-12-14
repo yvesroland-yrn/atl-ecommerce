@@ -10,22 +10,22 @@
 <body class="bg-page text-slate-800 min-h-screen flex flex-col" x-data="{ menu: false, cats: false, top: false }" @scroll.window="top = window.scrollY > 600">
 @php($cartCount = app(\App\Services\Cart::class)->count())
 @php($navCategories = \App\Models\Category::orderBy('position')->get())
-<header class="bg-white/95 backdrop-blur shadow-sm sticky top-0 z-30">
+<header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
         <button class="md:hidden icon-btn" @click="menu = !menu" aria-label="Menu">
             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ config('shop.name') }} : accueil"><x-logo class="h-10 sm:h-11 w-auto" /></a>
-        <div class="flex-1 hidden md:flex items-center max-w-3xl mx-auto rounded-full border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-brand-300">
+        <div class="flex-1 hidden md:flex items-center max-w-3xl mx-auto h-11 rounded-lg border border-slate-300 bg-white hover:border-slate-400 focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/10 transition-colors">
             <div class="relative" @click.outside="cats = false">
                 <button type="button" @click="cats = !cats" class="flex items-center gap-2 pl-4 pr-3 py-2.5 text-sm font-semibold text-slate-800 whitespace-nowrap">
                     <svg viewBox="0 0 24 24" class="w-4 h-4 text-brand-600" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
                     Toutes les catégories <span class="text-slate-400 text-xs">▾</span>
                 </button>
-                <div x-show="cats" x-cloak x-transition class="absolute left-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-slate-100 p-2 z-40">
+                <div x-show="cats" x-cloak x-transition class="absolute left-0 mt-2 w-72 bg-white rounded-xl shadow-lg border border-slate-100 p-2 z-40">
                     @foreach($navCategories as $c)
-                        <a href="{{ route('catalog.category', $c) }}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-brand-50 text-sm">
-                            <span class="w-8 h-8 grid place-items-center rounded-full bg-brand-50 text-brand-700"><x-cat-icon :slug="$c->slug" class="w-4 h-4" /></span>{{ $c->name }}
+                        <a href="{{ route('catalog.category', $c) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-50 text-sm">
+                            <span class="w-8 h-8 grid place-items-center rounded-md bg-brand-50 text-brand-700"><x-cat-icon :slug="$c->slug" class="w-4 h-4" /></span>{{ $c->name }}
                         </a>
                     @endforeach
                     <a href="{{ route('catalog') }}" class="block px-3 py-2 mt-1 border-t border-slate-100 text-sm font-semibold text-brand-700">Tout le matériel →</a>
@@ -35,7 +35,7 @@
             <form action="{{ route('catalog') }}" class="flex-1 flex items-center">
                 <svg viewBox="0 0 24 24" class="w-4 h-4 ml-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input name="q" value="{{ request('q') }}" class="flex-1 bg-transparent px-2 py-2.5 text-sm focus:outline-none" placeholder="Rechercher un produit, une marque, une référence…" aria-label="Rechercher">
-                <button class="mr-1.5 w-8 h-8 grid place-items-center rounded-full bg-slate-200/70 text-slate-600 hover:bg-brand-800 hover:text-white transition" aria-label="Lancer la recherche">→</button>
+                <button class="mr-1.5 w-8 h-8 grid place-items-center rounded-md bg-brand-700 text-white hover:bg-brand-800 transition-colors" aria-label="Lancer la recherche">→</button>
             </form>
         </div>
         <nav class="flex items-center gap-2 ml-auto text-sm">
@@ -43,29 +43,29 @@
                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM2 2h3.3l.9 4H21l-2.7 9.4a2 2 0 0 1-1.9 1.5H8.2a2 2 0 0 1-2-1.6L3.7 4H2z"/></svg>
                 @if($cartCount)<span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-amber-400 text-slate-900 text-[11px] font-bold">{{ $cartCount }}</span>@endif
             </a>
-            <a href="{{ route('ac.advisor') }}" class="hidden lg:inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 font-semibold whitespace-nowrap {{ request()->routeIs('ac.advisor') ? 'bg-brand-700 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100' }}">❄ Quel climatiseur ?</a>
+            <a href="{{ route('ac.advisor') }}" class="hidden lg:inline-flex items-center gap-1.5 rounded-lg h-10 px-4 font-semibold whitespace-nowrap {{ request()->routeIs('ac.advisor') ? 'bg-brand-700 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100' }}"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/></svg> Quel climatiseur ?</a>
             <a href="{{ route('quotes.create') }}" class="icon-btn hidden sm:grid" title="Demander un devis" aria-label="Demander un devis">
                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
             </a>
             @auth
-                @if(auth()->user()->is_admin)<a href="{{ route('admin.dashboard') }}" class="btn-light rounded-full! hidden sm:inline-flex">Admin</a>@endif
-                <a href="{{ route('account.orders') }}" class="btn-primary px-5! py-2.5! font-semibold shadow-sm" title="Mon compte">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</a>
+                @if(auth()->user()->is_admin)<a href="{{ route('admin.dashboard') }}" class="btn-light hidden sm:inline-flex">Admin</a>@endif
+                <a href="{{ route('account.orders') }}" class="btn-primary px-5!" title="Mon compte">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</a>
             @else
-                <a href="{{ route('login') }}" class="btn-primary px-5! py-2.5! font-semibold shadow-sm">Se connecter</a>
+                <a href="{{ route('login') }}" class="btn-primary px-5!">Se connecter</a>
             @endauth
         </nav>
     </div>
     <nav class="border-t border-slate-100" :class="menu ? 'block' : 'hidden md:block'">
         <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-center gap-1 md:gap-1 py-2 text-sm font-medium overflow-x-auto no-scrollbar">
-            <form action="{{ route('catalog') }}" class="md:hidden flex my-2"><input name="q" class="input rounded-r-none rounded-l-full!" placeholder="Rechercher…"><button class="btn-dark rounded-l-none rounded-r-full!">OK</button></form>
-            <a href="{{ route('catalog') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->routeIs('catalog') ? 'bg-brand-50 text-brand-700' : '' }}">Tout le matériel</a>
+            <form action="{{ route('catalog') }}" class="md:hidden flex my-2"><input name="q" class="input rounded-r-none" placeholder="Rechercher…"><button class="btn-dark rounded-l-none">OK</button></form>
+            <a href="{{ route('catalog') }}" class="px-3 py-1.5 rounded-md whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 {{ request()->routeIs('catalog') ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600' }}">Tout le matériel</a>
             @foreach($navCategories as $c)
-                <a href="{{ route('catalog.category', $c) }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->route('category')?->id === $c->id ? 'bg-brand-50 text-brand-700' : '' }}">{{ $c->name }}</a>
+                <a href="{{ route('catalog.category', $c) }}" class="px-3 py-1.5 rounded-md whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 {{ request()->route('category')?->id === $c->id ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600' }}">{{ $c->name }}</a>
             @endforeach
             <span class="hidden md:block flex-1"></span>
-            <a href="{{ route('ac.advisor') }}" class="lg:hidden px-3 py-1.5 rounded-full whitespace-nowrap font-semibold bg-brand-50 text-brand-700">❄ Quel climatiseur ?</a>
-            <a href="{{ route('projects.index') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->routeIs('projects.*') ? 'bg-brand-50 text-brand-700' : '' }}">Réalisations</a>
-            <a href="{{ route('quotes.create') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200">Demander un devis</a>
+            <a href="{{ route('ac.advisor') }}" class="lg:hidden px-3 py-1.5 rounded-md whitespace-nowrap font-semibold bg-brand-50 text-brand-700">Quel climatiseur ?</a>
+            <a href="{{ route('projects.index') }}" class="px-3 py-1.5 rounded-md whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 {{ request()->routeIs('projects.*') ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600' }}">Réalisations</a>
+            <a href="{{ route('quotes.create') }}" class="px-3 py-1.5 rounded-md whitespace-nowrap bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300">Demander un devis</a>
         </div>
     </nav>
 </header>
@@ -74,9 +74,9 @@
     <div class="max-w-7xl mx-auto px-4 pt-4">
         @include('partials.flash')
         @if(auth()->user()?->isPendingWholesaler())
-            <div class="mb-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">Votre compte grossiste ({{ auth()->user()->company }}) est en attente de validation. Vous verrez nos prix de gros dès qu'il sera validé.</div>
+            <div class="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">Votre compte grossiste ({{ auth()->user()->company }}) est en attente de validation. Vous verrez nos prix de gros dès qu'il sera validé.</div>
         @elseif(auth()->user()?->isWholesaler())
-            <div class="mb-3 rounded-2xl bg-indigo-50 border border-indigo-100 px-4 py-2.5 text-sm text-indigo-900">Espace grossiste · {{ auth()->user()->company }} : les prix de gros s'appliquent automatiquement à partir des quantités minimum.</div>
+            <div class="mb-3 rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-2.5 text-sm text-indigo-900">Espace grossiste · {{ auth()->user()->company }} : les prix de gros s'appliquent automatiquement à partir des quantités minimum.</div>
         @endif
     </div>
     @yield('content')
@@ -95,7 +95,7 @@
             @endif
         </div>
         <div>
-            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">{{ config('shop.name') }}</p>
+            <p class="font-semibold text-white uppercase tracking-[0.14em] text-xs mb-4">{{ config('shop.name') }}</p>
             <ul class="space-y-2.5">
                 <li><a class="hover:text-white" href="{{ route('pages.about') }}">À propos</a></li>
                 <li><a class="hover:text-white" href="{{ route('projects.index') }}">Nos réalisations</a></li>
@@ -104,7 +104,7 @@
             </ul>
         </div>
         <div>
-            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">Informations</p>
+            <p class="font-semibold text-white uppercase tracking-[0.14em] text-xs mb-4">Informations</p>
             <ul class="space-y-2.5">
                 <li><a class="hover:text-white" href="{{ route('pages.terms') }}">Conditions de vente</a></li>
                 <li><a class="hover:text-white" href="{{ route('catalog') }}">Tout le matériel</a></li>
@@ -113,7 +113,7 @@
             </ul>
         </div>
         <div>
-            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">Nous trouver</p>
+            <p class="font-semibold text-white uppercase tracking-[0.14em] text-xs mb-4">Nous trouver</p>
             <ul class="space-y-2.5 text-slate-400">
                 <li>{{ config('shop.address') }}</li>
                 <li>{{ config('shop.phone') }}</li>

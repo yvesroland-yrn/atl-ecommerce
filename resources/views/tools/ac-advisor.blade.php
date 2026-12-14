@@ -14,13 +14,11 @@
      x-data="acAdvisor(@js($units), @js(collect($rooms)->mapWithKeys(fn ($r) => [$r[0] => ['label' => $r[1], 'rate' => $r[2]]])))">
 
     {{-- En-tête --}}
-    <section class="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-950 via-brand-800 to-brand-600 text-white px-6 py-8 sm:px-10 sm:py-10">
-        <div class="absolute -right-10 -top-10 w-64 h-64 rounded-full bg-white/5"></div>
-        <div class="absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-amber-400/10"></div>
-        <div class="relative max-w-2xl">
-            <span class="inline-flex items-center gap-2 rounded-full bg-amber-400 text-brand-950 text-xs font-bold px-3 py-1 uppercase tracking-wide">Nouveau · Gratuit</span>
-            <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold leading-tight">Quel climatiseur <span class="text-amber-300">pour ma pièce ?</span></h1>
-            <p class="mt-2 text-white/80">Répondez à 4 questions : notre assistant calcule la puissance qu'il vous faut et vous propose le climatiseur ATL adapté. Ni trop faible (il tournerait sans refroidir), ni trop puissant (vous payeriez pour rien).</p>
+    <section class="rounded-xl bg-brand-800 text-white px-6 py-8 sm:px-10 sm:py-10">
+        <div class="max-w-2xl">
+            <span class="eyebrow text-amber-300">Assistant gratuit</span>
+            <h1 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">Quel climatiseur <span class="text-amber-300">pour ma pièce ?</span></h1>
+            <p class="mt-3 text-white/75 leading-relaxed">Répondez à 4 questions : notre assistant calcule la puissance qu'il vous faut et vous propose le climatiseur ATL adapté. Ni trop faible (il tournerait sans refroidir), ni trop puissant (vous payeriez pour rien).</p>
         </div>
     </section>
 
@@ -28,13 +26,13 @@
         {{-- Questions --}}
         <div class="lg:col-span-3 space-y-5">
             <div class="panel p-5 sm:p-6">
-                <p class="text-xs font-bold text-brand-700 uppercase tracking-wide">Étape 1</p>
-                <h2 class="text-lg font-bold mt-0.5">Quel type de pièce ?</h2>
+                <p class="eyebrow text-brand-700">Étape 1</p>
+                <h2 class="text-base font-semibold tracking-tight mt-1">Quel type de pièce ?</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
                     @foreach($rooms as [$key, $label, $rate, $icon])
                         <button type="button" @click="room='{{ $key }}'"
-                                :class="room==='{{ $key }}' ? 'border-brand-700 bg-brand-50 text-brand-800 ring-2 ring-brand-700/20' : 'border-slate-200 hover:border-brand-300 text-slate-700'"
-                                class="flex flex-col items-center gap-2 rounded-2xl border bg-white px-2 py-4 text-sm font-semibold transition">
+                                :class="room==='{{ $key }}' ? 'border-brand-700 bg-brand-50 text-brand-800 ring-4 ring-brand-700/10' : 'border-slate-200 hover:border-brand-300 text-slate-700'"
+                                class="flex flex-col items-center gap-2 rounded-lg border bg-white px-2 py-4 text-sm font-semibold transition">
                             <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
                             <span class="text-center leading-tight">{{ $label }}</span>
                         </button>
@@ -43,10 +41,10 @@
             </div>
 
             <div class="panel p-5 sm:p-6">
-                <p class="text-xs font-bold text-brand-700 uppercase tracking-wide">Étape 2</p>
+                <p class="eyebrow text-brand-700">Étape 2</p>
                 <div class="flex items-end justify-between gap-4">
-                    <h2 class="text-lg font-bold mt-0.5">Quelle surface ?</h2>
-                    <p class="text-3xl font-extrabold text-brand-700"><span x-text="area"></span> <span class="text-base font-semibold text-slate-500">m²</span></p>
+                    <h2 class="text-base font-semibold tracking-tight mt-1">Quelle surface ?</h2>
+                    <p class="text-3xl font-bold text-brand-700"><span x-text="area"></span> <span class="text-base font-semibold text-slate-500">m²</span></p>
                 </div>
                 <input type="range" min="6" max="150" step="1" x-model.number="area" class="w-full mt-4 accent-brand-700" aria-label="Surface en m²">
                 <div class="flex justify-between text-xs text-slate-400"><span>6 m²</span><span>150 m²</span></div>
@@ -63,13 +61,13 @@
             </div>
 
             <div class="panel p-5 sm:p-6">
-                <p class="text-xs font-bold text-brand-700 uppercase tracking-wide">Étape 3</p>
-                <h2 class="text-lg font-bold mt-0.5">La pièce reçoit-elle beaucoup de soleil ?</h2>
+                <p class="eyebrow text-brand-700">Étape 3</p>
+                <h2 class="text-base font-semibold tracking-tight mt-1">La pièce reçoit-elle beaucoup de soleil ?</h2>
                 <div class="grid sm:grid-cols-3 gap-3 mt-4">
                     <template x-for="s in suns" :key="s.key">
                         <button type="button" @click="sun=s.key"
-                                :class="sun===s.key ? 'border-brand-700 bg-brand-50 ring-2 ring-brand-700/20' : 'border-slate-200 hover:border-brand-300'"
-                                class="text-left rounded-2xl border bg-white px-4 py-3 transition">
+                                :class="sun===s.key ? 'border-brand-700 bg-brand-50 ring-4 ring-brand-700/10' : 'border-slate-200 hover:border-brand-300'"
+                                class="text-left rounded-lg border bg-white px-4 py-3 transition">
                             <span class="text-2xl" x-text="s.emoji"></span>
                             <span class="block font-semibold mt-1" x-text="s.label"></span>
                             <span class="block text-xs text-slate-500" x-text="s.hint"></span>
@@ -80,22 +78,22 @@
 
             <div class="panel p-5 sm:p-6 grid sm:grid-cols-2 gap-6">
                 <div>
-                    <p class="text-xs font-bold text-brand-700 uppercase tracking-wide">Étape 4</p>
-                    <h2 class="text-lg font-bold mt-0.5">Combien de personnes ?</h2>
+                    <p class="eyebrow text-brand-700">Étape 4</p>
+                    <h2 class="text-base font-semibold tracking-tight mt-1">Combien de personnes ?</h2>
                     <div class="flex items-center gap-3 mt-4">
                         <button type="button" class="icon-btn" @click="people=Math.max(1,people-1)" aria-label="Moins">−</button>
-                        <span class="text-3xl font-extrabold w-12 text-center" x-text="people"></span>
+                        <span class="text-3xl font-bold w-12 text-center" x-text="people"></span>
                         <button type="button" class="icon-btn" @click="people=Math.min(40,people+1)" aria-label="Plus">+</button>
                     </div>
                     <p class="text-xs text-slate-500 mt-2">En même temps, en général.</p>
                 </div>
                 <div>
-                    <h2 class="text-lg font-bold mt-4 sm:mt-5">Utilisation par jour</h2>
+                    <h2 class="text-base font-semibold tracking-tight mt-4 sm:mt-5">Utilisation par jour</h2>
                     <div class="flex flex-wrap gap-2 mt-4">
                         <template x-for="u in usages" :key="u.key">
                             <button type="button" @click="usage=u.key"
                                     :class="usage===u.key ? 'bg-brand-700 text-white border-brand-700' : 'bg-white border-slate-200 hover:border-brand-300'"
-                                    class="rounded-full border px-4 py-2 text-sm font-semibold transition" x-text="u.label"></button>
+                                    class="rounded-lg border h-10 px-4 text-sm font-semibold transition-colors" x-text="u.label"></button>
                         </template>
                     </div>
                 </div>
@@ -105,8 +103,8 @@
         {{-- Résultat --}}
         <aside class="lg:col-span-2">
             <div class="panel p-5 sm:p-6 lg:sticky lg:top-24">
-                <p class="text-xs font-bold text-brand-700 uppercase tracking-wide">Notre recommandation</p>
-                <div class="mt-3 rounded-2xl bg-brand-50 p-4 flex items-center gap-4">
+                <p class="eyebrow text-brand-700">Notre recommandation</p>
+                <div class="mt-3 rounded-lg bg-brand-50 p-4 flex items-center gap-4">
                     <div class="relative w-24 h-24 shrink-0">
                         <svg viewBox="0 0 36 36" class="w-24 h-24 -rotate-90">
                             <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e0e2ff" stroke-width="3.2"/>
@@ -114,12 +112,12 @@
                                     :stroke-dasharray="gauge + ' 100'" style="transition: stroke-dasharray .4s"/>
                         </svg>
                         <div class="absolute inset-0 grid place-items-center text-center leading-none">
-                            <span><span class="block text-xl font-extrabold text-brand-800" x-text="cvLabel(target)"></span><span class="text-[10px] text-slate-500 font-semibold">CV</span></span>
+                            <span><span class="block text-xl font-bold text-brand-800" x-text="cvLabel(target)"></span><span class="text-[10px] text-slate-500 font-semibold">CV</span></span>
                         </div>
                     </div>
                     <div>
                         <p class="text-sm text-slate-500">Puissance conseillée</p>
-                        <p class="text-2xl font-extrabold text-slate-900"><span x-text="fmt(target)"></span> BTU</p>
+                        <p class="text-2xl font-bold text-slate-900"><span x-text="fmt(target)"></span> BTU</p>
                         <p class="text-xs text-slate-500 mt-1">Besoin calculé : <span x-text="fmt(need)"></span> BTU</p>
                     </div>
                 </div>
@@ -133,22 +131,22 @@
                 <template x-if="pick">
                     <div class="mt-5 border-t border-slate-100 pt-5">
                         <p class="text-sm font-semibold text-slate-700" x-text="qty > 1 ? 'Grande surface : ' + qty + ' appareils conseillés' : 'Le climatiseur ATL qu\'il vous faut'"></p>
-                        <a :href="pick.url" class="mt-3 flex gap-4 items-center rounded-2xl border border-slate-200 p-3 hover:border-brand-300 transition">
-                            <img :src="pick.image" :alt="pick.title" class="w-24 h-24 rounded-xl object-cover bg-brand-50" x-show="pick.image">
+                        <a :href="pick.url" class="mt-3 flex gap-4 items-center rounded-lg border border-slate-200 p-3 hover:border-brand-300 transition">
+                            <img :src="pick.image" :alt="pick.title" class="w-24 h-24 rounded-md object-cover bg-brand-50" x-show="pick.image">
                             <div class="min-w-0">
                                 <span x-show="pick.inverter" class="inline-block rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2 py-0.5">Inverter · économe</span>
                                 <p class="font-bold text-slate-900 leading-snug mt-1"><span x-show="qty>1" x-text="qty + ' × '"></span><span x-text="pick.title"></span></p>
-                                <p class="text-lg font-extrabold text-brand-700" x-text="pick.price_label"></p>
+                                <p class="text-lg font-bold text-brand-700" x-text="pick.price_label"></p>
                                 <p class="text-xs text-slate-400 line-through" x-show="pick.old_label" x-text="pick.old_label"></p>
                             </div>
                         </a>
-                        <p x-show="tip" class="mt-3 text-sm rounded-xl bg-amber-50 text-amber-900 px-3 py-2" x-text="tip"></p>
+                        <p x-show="tip" class="mt-3 text-sm rounded-lg bg-amber-50 text-amber-900 px-3 py-2" x-text="tip"></p>
                         <div class="mt-4 grid gap-2">
                             <form method="POST" :action="pick.cart" x-show="pick.stock > 0">@csrf
                                 <input type="hidden" name="quantity" :value="qty">
-                                <button class="btn-primary w-full py-3!" x-text="qty > 1 ? 'Ajouter les ' + qty + ' au panier' : 'Ajouter au panier'"></button>
+                                <button class="btn-primary w-full h-12!" x-text="qty > 1 ? 'Ajouter les ' + qty + ' au panier' : 'Ajouter au panier'"></button>
                             </form>
-                            <a :href="quoteUrl" class="btn-accent w-full text-center py-3!">Devis avec installation</a>
+                            <a :href="quoteUrl" class="btn-accent w-full text-center h-12!">Devis avec installation</a>
                             @if(config('shop.whatsapp'))
                                 <a :href="waUrl" target="_blank" rel="noopener" class="btn-light w-full text-center">Demander conseil sur WhatsApp</a>
                             @endif

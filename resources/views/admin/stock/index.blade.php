@@ -23,7 +23,7 @@
                 <td>{{ $p->supplier?->name ?? '—' }}@if($p->supplier?->phone)<div class="text-xs text-slate-500">{{ $p->supplier->phone }}</div>@endif</td>
                 <td class="text-right font-bold {{ $p->stock === 0 ? 'text-red-600' : 'text-amber-600' }}">{{ $p->stock === 0 ? 'Rupture' : $p->stock }}</td>
                 <td class="text-right text-slate-500">{{ $p->alert_threshold }}</td>
-                <td class="text-right"><a href="{{ route('admin.stock.entry', ['product' => $p->id]) }}" class="btn-primary text-xs! px-3! py-1.5!">Réapprovisionner</a></td>
+                <td class="text-right"><a href="{{ route('admin.stock.entry', ['product' => $p->id]) }}" class="btn-primary text-xs! px-3! h-8!">Réapprovisionner</a></td>
             </tr>
         @empty
             <tr><td colspan="5" class="text-center text-emerald-700 py-8">Tout est en stock au-dessus des seuils.</td></tr>

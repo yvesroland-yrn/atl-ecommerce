@@ -28,7 +28,7 @@
             </div>
             @if($product->inStock())
                 @if(\App\Http\Controllers\AcAdvisorController::btu($product))
-                    <a href="{{ route('ac.advisor') }}" class="mt-5 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:bg-brand-100">
+                    <a href="{{ route('ac.advisor') }}" class="mt-5 flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:bg-brand-100">
                         <span class="text-xl">❄</span><span><b>Est-ce la bonne puissance pour votre pièce ?</b> Vérifiez en 30 secondes avec notre assistant.</span>
                     </a>
                 @endif

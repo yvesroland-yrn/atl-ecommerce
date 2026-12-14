@@ -80,7 +80,7 @@
      @confirm-action.window="Object.assign($data, $event.detail, { open: true }); $nextTick(() => $refs.cancel.focus())"
      @keydown.escape.window="open = false" x-show="open" x-cloak class="fixed inset-0 z-[60] grid place-items-center p-4">
     <div class="absolute inset-0 bg-slate-900/50" @click="open = false"></div>
-    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6" x-show="open" x-transition role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-md bg-white rounded-xl shadow-xl p-6" x-show="open" x-transition role="dialog" aria-modal="true">
         <div class="flex gap-4">
             <span class="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-red-100 text-red-600">
                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>

@@ -43,7 +43,7 @@
             <div class="flex justify-between text-lg font-extrabold pt-1 border-t border-brand-100"><span>Total</span><span x-text="money(total)"></span></div>
             <div class="flex justify-between text-emerald-700 font-semibold" x-show="method === 'especes' && paid >= total && cart.length"><span>Monnaie à rendre</span><span x-text="money(paid - total)"></span></div>
         </div>
-        <button class="btn-primary text-base py-3!" :disabled="!cart.length || submitting || (method === 'especes' && paid < total)">Valider la vente</button>
+        <button class="btn-primary text-base h-12!" :disabled="!cart.length || submitting || (method === 'especes' && paid < total)">Valider la vente</button>
     </form>
 </div>
 <script>

@@ -14,7 +14,7 @@
     </dl>
     @if($project->imageSrc())<img src="{{ $project->imageSrc() }}" alt="{{ $project->title }}" class="w-full rounded-xl mt-6">@endif
     @if($project->description)<div class="mt-8 text-slate-700 leading-relaxed whitespace-pre-line">{{ $project->description }}</div>@endif
-    <div class="mt-10 rounded-2xl bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="mt-10 rounded-xl bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <p class="font-semibold">Un projet similaire ? Parlons-en.</p>
         <a href="{{ route('quotes.create', ['projet' => $project->slug]) }}" class="btn-primary">Demander un devis</a>
     </div>
