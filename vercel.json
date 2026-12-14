@@ -39,6 +39,8 @@
         "LOG_CHANNEL": "stderr",
         "SESSION_DRIVER": "cookie",
         "DB_CONNECTION": "sqlite",
-        "DB_DATABASE": "/tmp/atl.sqlite"
+        "DB_DATABASE": "/tmp/atl.sqlite",
+        "APP_NAME": "ATL",
+        "APP_LOCALE": "fr"
     }
 }
