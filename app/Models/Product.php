@@ -10,9 +10,11 @@ class Product extends Model
 {
     public const LOW_STOCK = 5;
 
+    protected $hidden = ['image_data'];
+
     protected $fillable = [
         'category_id', 'title', 'slug', 'brand', 'sku', 'description', 'specs', 'warranty',
-        'price', 'old_price', 'stock', 'image_url', 'is_featured', 'is_published', 'wholesale_price', 'wholesale_min_qty',
+        'price', 'old_price', 'stock', 'image_url', 'image_data', 'image_mime', 'is_featured', 'is_published', 'wholesale_price', 'wholesale_min_qty',
     ];
 
     protected function casts(): array
@@ -100,5 +102,15 @@ class Product extends Model
         }
 
         return (int) $this->price;
+    }
+
+    /** Adresse de la photo : fichier téléversé (servi par l'application) en priorité, sinon l'URL saisie. */
+    public function imageSrc(): ?string
+    {
+        if ($this->image_mime) {
+            return route('media.product', ['product' => $this->getRouteKey(), 'v' => $this->updated_at?->timestamp]);
+        }
+
+        return $this->image_url;
     }
 }

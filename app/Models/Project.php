@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
+    protected $hidden = ['image_data'];
+
     protected $fillable = [
         'title', 'slug', 'sector', 'client', 'location', 'completed_on', 'summary', 'description',
-        'image_url', 'is_featured', 'is_published',
+        'image_url', 'image_data', 'image_mime', 'is_featured', 'is_published',
     ];
 
     protected function casts(): array
@@ -35,5 +37,15 @@ class Project extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /** Adresse de la photo : fichier téléversé (servi par l'application) en priorité, sinon l'URL saisie. */
+    public function imageSrc(): ?string
+    {
+        if ($this->image_mime) {
+            return route('media.project', ['project' => $this->getRouteKey(), 'v' => $this->updated_at?->timestamp]);
+        }
+
+        return $this->image_url;
     }
 }

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', $product->exists ? 'Modifier le produit' : 'Nouveau produit')
 @section('content')
-<form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="card p-6 grid md:grid-cols-3 gap-4 max-w-5xl">
+<form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" class="card p-6 grid md:grid-cols-3 gap-4 max-w-5xl">
     @csrf @if($product->exists) @method('PUT') @endif
     <div class="md:col-span-2"><label class="label">Titre *</label><input class="input" name="title" value="{{ old('title', $product->title) }}" required></div>
     <div>
@@ -18,7 +18,7 @@
     <div><label class="label">Prix de gros (FCFA)</label><input class="input" type="number" min="0" name="wholesale_price" value="{{ old('wholesale_price', $product->wholesale_price) }}" placeholder="vide = pas de prix de gros"></div>
     <div><label class="label">Quantité minimum (prix de gros)</label><input class="input" type="number" min="1" name="wholesale_min_qty" value="{{ old('wholesale_min_qty', $product->wholesale_min_qty ?? 1) }}"></div>
     <div><label class="label">Stock *</label><input class="input" type="number" min="0" name="stock" value="{{ old('stock', $product->stock ?? 0) }}" required></div>
-    <div class="md:col-span-3" x-data="{ url: @js(old('image_url', $product->image_url)) }"><label class="label">URL de la photo du produit</label><input class="input" type="url" name="image_url" x-model="url" placeholder="https://… (collez le lien d'une photo ; vide = icône de la catégorie)"><p class="text-xs text-slate-500 mt-1">Astuce : envoyez la photo sur un hébergeur d'images (ex. Cloudinary, ImgBB) puis collez son lien ici.</p><img x-show="url" x-cloak :src="url" alt="Aperçu" class="mt-2 h-32 rounded-lg object-cover border border-slate-200"></div>
+    <x-admin.image-field :model="$product" label="Photo du produit" />
     <div class="md:col-span-3"><label class="label">Description</label><textarea class="input" rows="4" name="description">{{ old('description', $product->description) }}</textarea></div>
     <div class="md:col-span-3"><label class="label">Caractéristiques (une par ligne, format « Puissance : 5 kW »)</label><textarea class="input font-mono" rows="5" name="specs">{{ old('specs', $product->specs) }}</textarea></div>
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $product->is_published))> Publié sur la boutique</label>

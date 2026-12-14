@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/catalogue', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/categorie/{category}', [CatalogController::class, 'index'])->name('catalog.category');
+Route::get('/media/produits/{product}', [\App\Http\Controllers\MediaController::class, 'product'])->name('media.product');
+Route::get('/media/realisations/{project}', [\App\Http\Controllers\MediaController::class, 'project'])->name('media.project');
 Route::get('/produit/{product}', [CatalogController::class, 'show'])->name('product.show');
 Route::get('/realisations', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/realisations/{project}', [ProjectController::class, 'show'])->name('projects.show');

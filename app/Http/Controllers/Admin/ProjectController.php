@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,7 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
+        $data = $this->withImage($request, $this->validated($request));
         Project::create($data + ['slug' => $this->uniqueSlug($data['title'])]);
 
         return redirect()->route('admin.projects.index')->with('success', 'Projet ajouté.');
@@ -34,7 +35,7 @@ class ProjectController extends Controller
 
     public function update(Request $request, Project $project)
     {
-        $data = $this->validated($request);
+        $data = $this->withImage($request, $this->validated($request));
         if ($data['title'] !== $project->title) {
             $data['slug'] = $this->uniqueSlug($data['title'], $project->id);
         }
@@ -61,6 +62,7 @@ class ProjectController extends Controller
             'summary' => ['nullable', 'string', 'max:300'],
             'description' => ['nullable', 'string', 'max:10000'],
             'image_url' => ['nullable', 'url', 'max:500'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_published'] = $request->boolean('is_published');
@@ -78,5 +80,19 @@ class ProjectController extends Controller
         }
 
         return $slug;
+    }
+
+    /** Photo téléversée (prioritaire sur l'URL) ou suppression demandée. */
+    private function withImage(Request $request, array $data): array
+    {
+        unset($data['image']);
+        if ($request->hasFile('image')) {
+            [$data['image_data'], $data['image_mime']] = ImageUpload::encode($request->file('image'));
+        } elseif ($request->boolean('remove_image')) {
+            $data['image_data'] = null;
+            $data['image_mime'] = null;
+        }
+
+        return $data;
     }
 }

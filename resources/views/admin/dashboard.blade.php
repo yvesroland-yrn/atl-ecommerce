@@ -11,12 +11,12 @@
 </div>
 <div class="grid lg:grid-cols-3 gap-6 mt-6">
     <div class="card overflow-x-auto lg:col-span-2">
-        <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières commandes</h2><a href="{{ route('admin.orders.index') }}" class="text-sm text-amber-700 hover:underline">Toutes</a></div>
+        <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières commandes</h2><a href="{{ route('admin.orders.index') }}" class="text-sm text-brand-700 hover:underline">Toutes</a></div>
         @include('admin.orders.table', ['orders' => $latestOrders])
     </div>
     <div class="space-y-6">
     <div class="card">
-        <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières demandes de devis</h2><a href="{{ route('admin.quotes.index') }}" class="text-sm text-amber-700 hover:underline">Toutes</a></div>
+        <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières demandes de devis</h2><a href="{{ route('admin.quotes.index') }}" class="text-sm text-brand-700 hover:underline">Toutes</a></div>
         <ul class="divide-y divide-slate-100 px-5 pb-4 text-sm">
             @forelse($latestQuotes as $q)
                 <li class="py-2 flex justify-between gap-2"><a href="{{ route('admin.quotes.show', $q) }}" class="truncate hover:underline">{{ $q->subject }}<span class="block text-xs text-slate-500">{{ $q->name }}</span></a><span class="badge h-fit {{ $q->statusClass() }}">{{ $q->statusLabel() }}</span></li>

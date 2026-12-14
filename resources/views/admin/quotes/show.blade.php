@@ -5,8 +5,8 @@
     <div class="card p-6 lg:col-span-2">
         <p class="text-sm text-slate-500">Reçue le {{ $quote->created_at->format('d/m/Y à H:i') }}</p>
         <h2 class="text-xl font-bold mt-1">{{ $quote->subject }}</h2>
-        @if($quote->product)<p class="text-sm mt-2">Produit : <a class="text-amber-700 hover:underline" href="{{ route('product.show', $quote->product) }}" target="_blank">{{ $quote->product->title }}</a></p>@endif
-        @if($quote->project)<p class="text-sm mt-2">Projet de référence : <a class="text-amber-700 hover:underline" href="{{ route('projects.show', $quote->project) }}" target="_blank">{{ $quote->project->title }}</a></p>@endif
+        @if($quote->product)<p class="text-sm mt-2">Produit : <a class="text-brand-700 hover:underline" href="{{ route('product.show', $quote->product) }}" target="_blank">{{ $quote->product->title }}</a></p>@endif
+        @if($quote->project)<p class="text-sm mt-2">Projet de référence : <a class="text-brand-700 hover:underline" href="{{ route('projects.show', $quote->project) }}" target="_blank">{{ $quote->project->title }}</a></p>@endif
         <div class="mt-4 whitespace-pre-line text-slate-700">{{ $quote->message }}</div>
     </div>
     <div class="space-y-4">
@@ -20,7 +20,7 @@
             <h2 class="font-semibold mb-2">Demandeur</h2>
             <p>{{ $quote->name }}@if($quote->company) · {{ $quote->company }}@endif</p>
             @if($quote->city)<p class="text-slate-500">{{ $quote->city }}</p>@endif
-            @if($quote->email)<p><a class="text-amber-700" href="mailto:{{ $quote->email }}">{{ $quote->email }}</a></p>@endif
+            @if($quote->email)<p><a class="text-brand-700" href="mailto:{{ $quote->email }}">{{ $quote->email }}</a></p>@endif
             <a class="btn-light w-full mt-2" href="tel:{{ preg_replace('/\s+/', '', $quote->phone) }}">📞 {{ $quote->phone }}</a>
             <a class="btn-light w-full" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D+/', '', $quote->phone) }}">💬 WhatsApp</a>
         </div>

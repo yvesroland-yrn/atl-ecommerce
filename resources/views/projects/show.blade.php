@@ -12,7 +12,7 @@
         @if($project->location)<div><dt class="text-slate-500">Lieu</dt><dd class="font-medium">{{ $project->location }}</dd></div>@endif
         @if($project->completed_on)<div><dt class="text-slate-500">Livré en</dt><dd class="font-medium">{{ $project->completed_on->translatedFormat('F Y') }}</dd></div>@endif
     </dl>
-    @if($project->image_url)<img src="{{ $project->image_url }}" alt="{{ $project->title }}" class="w-full rounded-xl mt-6">@endif
+    @if($project->imageSrc())<img src="{{ $project->imageSrc() }}" alt="{{ $project->title }}" class="w-full rounded-xl mt-6">@endif
     @if($project->description)<div class="mt-8 text-slate-700 leading-relaxed whitespace-pre-line">{{ $project->description }}</div>@endif
     <div class="mt-10 rounded-2xl bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <p class="font-semibold">Un projet similaire ? Parlons-en.</p>

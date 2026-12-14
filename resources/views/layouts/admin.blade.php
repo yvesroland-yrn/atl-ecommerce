@@ -3,29 +3,64 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Administration') · {{ config('shop.name') }} Admin</title>
-    @include('partials.assets')
+    @include('partials.assets', ['admin' => true])
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-@php($pending = \App\Models\Order::where('status', 'en_attente')->count())
-@php($newQuotes = \App\Models\QuoteRequest::where('status', 'nouveau')->count())
-<header class="bg-slate-900 text-slate-200">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a href="{{ route('admin.dashboard') }}" class="font-bold text-white flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-900 grid place-items-center font-black">A</span> {{ config('shop.name') }} · Admin</a>
-        <nav class="flex flex-wrap gap-1 text-sm">
-            @foreach([['admin.dashboard', 'Tableau de bord', 'admin.dashboard'], ['admin.orders.index', 'Commandes', 'admin.orders.*'], ['admin.products.index', 'Produits', 'admin.products.*'], ['admin.categories.index', 'Catégories', 'admin.categories.*'], ['admin.quotes.index', 'Devis', 'admin.quotes.*'], ['admin.projects.index', 'Réalisations', 'admin.projects.*'], ['admin.customers.index', 'Clients', 'admin.customers.*']] as [$r, $label, $pattern])
-                <a href="{{ route($r) }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs($pattern) ? 'bg-slate-700 text-white' : 'hover:bg-slate-800' }}">{{ $label }}@if($r === 'admin.orders.index' && $pending) <span class="badge bg-amber-500 text-slate-900">{{ $pending }}</span>@endif @if($r === 'admin.quotes.index' && $newQuotes) <span class="badge bg-amber-500 text-slate-900">{{ $newQuotes }}</span>@endif</a>
-            @endforeach
-        </nav>
-        <div class="ml-auto flex items-center gap-3 text-sm">
-            <a href="{{ route('home') }}" class="hover:text-white" target="_blank">Voir la boutique ↗</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="text-amber-400 hover:underline">Déconnexion</button></form>
+<body class="bg-page text-slate-800 min-h-screen" x-data="{ side: false }">
+@php
+    $pending = \App\Models\Order::where('status', 'en_attente')->count();
+    $newQuotes = \App\Models\QuoteRequest::where('status', 'nouveau')->count();
+    $wholesalePending = \App\Models\User::where('account_type', 'grossiste')->where('wholesale_status', 'en_attente')->count();
+    $menu = [
+        ['admin.dashboard', 'Tableau de bord', 'admin.dashboard', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>', 0],
+        ['admin.orders.index', 'Commandes', 'admin.orders.*', '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>', $pending],
+        ['admin.quotes.index', 'Devis', 'admin.quotes.*', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>', $newQuotes],
+        ['admin.products.index', 'Produits', 'admin.products.*', '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>', 0],
+        ['admin.categories.index', 'Catégories', 'admin.categories.*', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 0],
+        ['admin.projects.index', 'Réalisations', 'admin.projects.*', '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>', 0],
+        ['admin.customers.index', 'Clients & grossistes', 'admin.customers.*', '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-5.9"/>', $wholesalePending],
+    ];
+@endphp
+
+<div x-show="side" x-cloak x-transition.opacity class="fixed inset-0 bg-slate-900/50 z-40 lg:hidden" @click="side = false"></div>
+<aside class="fixed inset-y-0 left-0 z-50 w-64 bg-brand-950 text-slate-300 flex flex-col transition-transform lg:translate-x-0" :class="side ? 'translate-x-0' : '-translate-x-full'">
+    <a href="{{ route('admin.dashboard') }}" class="px-5 pt-6 pb-5 border-b border-white/10 block" aria-label="Tableau de bord">
+        <x-logo tone="white" class="h-11 w-auto" />
+        <span class="mt-2 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Administration</span>
+    </a>
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+        @foreach($menu as [$route, $label, $pattern, $icon, $count])
+            @php($active = request()->routeIs($pattern))
+            <a href="{{ route($route) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ $active ? 'bg-white text-brand-800 font-semibold shadow' : 'hover:bg-white/10 hover:text-white' }}">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
+                <span class="flex-1">{{ $label }}</span>
+                @if($count)<span class="min-w-6 h-6 px-1.5 grid place-items-center rounded-full bg-amber-400 text-slate-900 text-xs font-bold">{{ $count }}</span>@endif
+            </a>
+        @endforeach
+    </nav>
+    <div class="p-4 border-t border-white/10 space-y-2 text-sm">
+        <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10 hover:text-white">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg> Voir la boutique
+        </a>
+        <div class="flex items-center gap-3 px-3 pt-2">
+            <span class="w-9 h-9 rounded-full bg-white/10 grid place-items-center font-bold text-white">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+            <div class="min-w-0 flex-1"><p class="text-white font-medium truncate">{{ auth()->user()->name }}</p><p class="text-xs text-slate-400 truncate">{{ auth()->user()->email }}</p></div>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button class="p-2 rounded-lg hover:bg-white/10 hover:text-white" title="Déconnexion" aria-label="Déconnexion"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></form>
         </div>
     </div>
-</header>
-<main class="max-w-7xl mx-auto px-4 py-6">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><h1 class="text-2xl font-bold">@yield('title')</h1><div class="flex gap-2">@yield('actions')</div></div>
-    @include('partials.flash')
-    @yield('content')
-</main>
+</aside>
+
+<div class="lg:pl-64 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="px-4 sm:px-8 py-3 flex items-center gap-3">
+            <button class="lg:hidden icon-btn" @click="side = true" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+            <h1 class="text-xl font-bold text-slate-900 truncate">@yield('title')</h1>
+            <div class="ml-auto flex gap-2">@yield('actions')</div>
+        </div>
+    </header>
+    <main class="flex-1 px-4 sm:px-8 py-6">
+        @include('partials.flash')
+        @yield('content')
+    </main>
+</div>
 </body>
 </html>

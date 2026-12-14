@@ -3,8 +3,8 @@
 @php([$bg, $fg] = $palettes[$project->id % count($palettes)])
 <a href="{{ route('projects.show', $project) }}" class="group card overflow-hidden flex flex-col hover:shadow-md transition">
     <div class="relative aspect-[16/10] overflow-hidden" style="background: {{ $bg }}; color: {{ $fg }}">
-        @if($project->image_url)
-            <img src="{{ $project->image_url }}" alt="{{ $project->title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" loading="lazy">
+        @if($project->imageSrc())
+            <img src="{{ $project->imageSrc() }}" alt="{{ $project->title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" loading="lazy">
         @else
             <svg viewBox="0 0 200 120" class="absolute inset-0 w-full h-full opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 100h200M20 100V60h40v40M70 100V40h50v60M130 100V70h50v30M80 40l20-20 20 20"/><path d="M90 55h10v10H90zM140 80h10v10h-10z"/></svg>
             <span class="absolute bottom-3 left-4 text-[10px] font-bold uppercase tracking-widest bg-white/80 rounded-full px-2 py-0.5">{{ $project->sector }}</span>
