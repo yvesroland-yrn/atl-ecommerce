@@ -86,8 +86,8 @@
         <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>© {{ date('Y') }} {{ config('shop.name') }} · Tous droits réservés</p>
             <a href="https://wa.me/2250715085142" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-white" title="Contacter Codyng sur WhatsApp (07 15 08 51 42)">
-                <span>Développé par</span>
-                <span class="bg-white rounded-lg px-2 py-1"><img src="{{ asset('images/codyng.webp') }}" alt="Codyng – Web développeur" class="h-8 w-auto"></span>
+                <span class="text-sm">Développé par</span>
+                <span class="bg-white rounded-lg px-2 py-1"><img src="{{ asset('images/codyng.webp') }}" alt="Codyng – Web développeur" class="h-14 w-auto"></span>
             </a>
         </div>
     </div>
