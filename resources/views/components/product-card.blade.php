@@ -1,19 +1,28 @@
 @props(['product'])
-<div class="group flex flex-col">
-    <a href="{{ route('product.show', $product) }}" class="block transition group-hover:-translate-y-1"><x-cover :product="$product" /></a>
-    <div class="mt-3 flex-1">
-        <a href="{{ route('product.show', $product) }}" class="font-semibold leading-snug line-clamp-2 hover:text-amber-700">{{ $product->title }}</a>
-        <p class="text-sm text-slate-500 truncate">{{ $product->brand ?? ' ' }}@if($product->sku) · {{ $product->sku }}@endif</p>
+<div class="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-2.5 flex flex-col">
+    <a href="{{ route('product.show', $product) }}" class="block relative">
+        <x-cover :product="$product" class="group-hover:scale-[1.02] transition" />
+        @unless($product->inStock())<span class="absolute top-3 right-3 badge bg-red-100 text-red-700">Rupture</span>@endunless
+    </a>
+    <div class="px-1.5 pt-3 flex-1">
+        <a href="{{ route('product.show', $product) }}" class="font-semibold text-slate-900 leading-snug line-clamp-1 hover:text-brand-700" title="{{ $product->title }}">{{ $product->title }}</a>
+        <p class="text-xs text-slate-400 truncate mt-0.5">Réf : <span class="font-medium text-slate-500">{{ $product->sku ?? '—' }}</span>@if($product->brand) · {{ $product->brand }}@endif</p>
     </div>
-    <div class="mt-2 flex items-center justify-between gap-2">
-        <div>
-            <span class="font-bold">{{ fcfa($product->price) }}</span>
-            @if($product->old_price && $product->old_price > $product->price)<span class="block text-xs text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
+    <div class="mx-1.5 mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div class="leading-tight">
+            <span class="font-extrabold text-brand-700">{{ fcfa($product->price) }}</span>
+            @if($product->old_price && $product->old_price > $product->price)<span class="block text-[11px] text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
         </div>
         @if($product->inStock())
-            <form method="POST" action="{{ route('cart.add', $product) }}">@csrf<button class="btn-primary px-3! py-1.5!" title="Ajouter au panier" aria-label="Ajouter au panier">🛒 +</button></form>
+            <form method="POST" action="{{ route('cart.add', $product) }}">@csrf
+                <button class="w-10 h-10 grid place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700 transition" title="Ajouter au panier" aria-label="Ajouter au panier">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2M12 9.5v4M10 11.5h4"/></svg>
+                </button>
+            </form>
         @else
-            <span class="badge bg-red-100 text-red-700">Rupture</span>
+            <a href="{{ route('quotes.create', ['produit' => $product->slug]) }}" class="w-10 h-10 grid place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" title="Demander un devis">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
+            </a>
         @endif
     </div>
 </div>

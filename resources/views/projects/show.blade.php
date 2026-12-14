@@ -4,7 +4,7 @@
 @section('content')
 <div class="max-w-5xl mx-auto px-4 mt-6">
     <nav class="text-sm text-slate-500 mb-4"><a href="{{ route('projects.index') }}" class="hover:underline">Réalisations</a> › {{ $project->title }}</nav>
-    @if($project->sector)<p class="text-sm font-semibold text-amber-700">{{ $project->sector }}</p>@endif
+    @if($project->sector)<p class="text-sm font-semibold text-brand-700">{{ $project->sector }}</p>@endif
     <h1 class="text-3xl md:text-4xl font-bold leading-tight mt-1">{{ $project->title }}</h1>
     @if($project->summary)<p class="text-lg text-slate-600 mt-3">{{ $project->summary }}</p>@endif
     <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 card p-5 mt-6 text-sm">

@@ -7,48 +7,66 @@
     <meta name="description" content="@yield('description', config('shop.name').' : vente de matériel et réalisation de projets. Commandez en ligne ou demandez un devis.')">
     @include('partials.assets')
 </head>
-<body class="bg-stone-50 text-slate-800 min-h-screen flex flex-col" x-data="{ menu: false }">
+<body class="bg-page text-slate-800 min-h-screen flex flex-col" x-data="{ menu: false, cats: false, top: false }" @scroll.window="top = window.scrollY > 600">
 @php($cartCount = app(\App\Services\Cart::class)->count())
-<div class="bg-slate-900 text-slate-300 text-xs">
-    <div class="max-w-7xl mx-auto px-4 py-2 flex justify-between gap-4">
-        <span>📞 {{ config('shop.phone') }} · {{ config('shop.hours') }}</span>
-        <span class="hidden sm:inline">🚚 Livraison à Abidjan : {{ fcfa(config('shop.shipping_fee')) }} · Retrait gratuit · Devis sous 48 h</span>
-    </div>
-</div>
-<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
-        <button class="md:hidden text-2xl" @click="menu = !menu" aria-label="Menu">☰</button>
+@php($navCategories = \App\Models\Category::orderBy('position')->get())
+<header class="bg-white/95 backdrop-blur shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+        <button class="md:hidden icon-btn" @click="menu = !menu" aria-label="Menu">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
-            <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 font-black grid place-items-center text-lg">A</span>
-            <span class="leading-tight"><span class="block font-extrabold text-lg">{{ config('shop.name') }}</span><span class="hidden sm:block text-xs text-slate-500">{{ config('shop.tagline') }}</span></span>
+            <span class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-black grid place-items-center text-lg">A</span>
+            <span class="leading-tight"><span class="block font-extrabold text-lg text-brand-800">{{ config('shop.name') }}</span><span class="hidden sm:block text-[11px] text-slate-500">{{ config('shop.tagline') }}</span></span>
         </a>
-        <form action="{{ route('catalog') }}" class="flex-1 hidden md:flex max-w-xl mx-auto">
-            <input name="q" value="{{ request('q') }}" class="input rounded-r-none" placeholder="Rechercher un produit, une marque, une référence…">
-            <button class="btn-dark rounded-l-none">Rechercher</button>
-        </form>
-        <nav class="flex items-center gap-1 ml-auto text-sm">
-            @auth
-                @if(auth()->user()->is_admin)<a href="{{ route('admin.dashboard') }}" class="btn-light hidden sm:inline-flex">Admin</a>@endif
-                <a href="{{ route('account.orders') }}" class="btn px-3 hover:bg-slate-100" title="Mon compte">👤 <span class="hidden lg:inline">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span></a>
-            @else
-                <a href="{{ route('login') }}" class="btn px-3 hover:bg-slate-100">👤 <span class="hidden lg:inline">Connexion</span></a>
-            @endauth
-            <a href="{{ route('cart.index') }}" class="btn-primary relative">🛒 <span class="hidden sm:inline">Panier</span>
-                @if($cartCount)<span class="absolute -top-2 -right-2 badge bg-slate-900 text-white">{{ $cartCount }}</span>@endif
+        <div class="flex-1 hidden md:flex items-center max-w-3xl mx-auto rounded-full border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-brand-300">
+            <div class="relative" @click.outside="cats = false">
+                <button type="button" @click="cats = !cats" class="flex items-center gap-2 pl-4 pr-3 py-2.5 text-sm font-semibold text-slate-800 whitespace-nowrap">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-brand-600" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+                    Toutes les catégories <span class="text-slate-400 text-xs">▾</span>
+                </button>
+                <div x-show="cats" x-cloak x-transition class="absolute left-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-slate-100 p-2 z-40">
+                    @foreach($navCategories as $c)
+                        <a href="{{ route('catalog.category', $c) }}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-brand-50 text-sm">
+                            <span class="w-8 h-8 grid place-items-center rounded-full bg-brand-50 text-brand-700"><x-cat-icon :slug="$c->slug" class="w-4 h-4" /></span>{{ $c->name }}
+                        </a>
+                    @endforeach
+                    <a href="{{ route('catalog') }}" class="block px-3 py-2 mt-1 border-t border-slate-100 text-sm font-semibold text-brand-700">Tout le matériel →</a>
+                </div>
+            </div>
+            <span class="w-px h-6 bg-slate-200"></span>
+            <form action="{{ route('catalog') }}" class="flex-1 flex items-center">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 ml-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input name="q" value="{{ request('q') }}" class="flex-1 bg-transparent px-2 py-2.5 text-sm focus:outline-none" placeholder="Rechercher un produit, une marque, une référence…" aria-label="Rechercher">
+                <button class="mr-1.5 w-8 h-8 grid place-items-center rounded-full bg-slate-200/70 text-slate-600 hover:bg-brand-600 hover:text-white transition" aria-label="Lancer la recherche">→</button>
+            </form>
+        </div>
+        <nav class="flex items-center gap-2 ml-auto text-sm">
+            <a href="{{ route('cart.index') }}" class="icon-btn relative" title="Panier" aria-label="Panier">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM2 2h3.3l.9 4H21l-2.7 9.4a2 2 0 0 1-1.9 1.5H8.2a2 2 0 0 1-2-1.6L3.7 4H2z"/></svg>
+                @if($cartCount)<span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-amber-400 text-slate-900 text-[11px] font-bold">{{ $cartCount }}</span>@endif
             </a>
+            <a href="{{ route('quotes.create') }}" class="icon-btn hidden sm:grid" title="Demander un devis" aria-label="Demander un devis">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
+            </a>
+            @auth
+                @if(auth()->user()->is_admin)<a href="{{ route('admin.dashboard') }}" class="btn-light rounded-full! hidden sm:inline-flex">Admin</a>@endif
+                <a href="{{ route('account.orders') }}" class="btn-primary px-5! py-2.5! font-semibold shadow-sm" title="Mon compte">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</a>
+            @else
+                <a href="{{ route('login') }}" class="btn-primary px-5! py-2.5! font-semibold shadow-sm">Se connecter</a>
+            @endauth
         </nav>
     </div>
-    @php($navCategories = \App\Models\Category::orderBy('position')->get())
     <nav class="border-t border-slate-100" :class="menu ? 'block' : 'hidden md:block'">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-center gap-1 md:gap-6 py-2 text-sm font-medium">
-            <form action="{{ route('catalog') }}" class="md:hidden flex my-2"><input name="q" class="input rounded-r-none" placeholder="Rechercher…"><button class="btn-dark rounded-l-none">OK</button></form>
-            <a href="{{ route('catalog') }}" class="py-1 hover:text-amber-700">Tout le matériel</a>
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-center gap-1 md:gap-1 py-2 text-sm font-medium overflow-x-auto no-scrollbar">
+            <form action="{{ route('catalog') }}" class="md:hidden flex my-2"><input name="q" class="input rounded-r-none rounded-l-full!" placeholder="Rechercher…"><button class="btn-dark rounded-l-none rounded-r-full!">OK</button></form>
+            <a href="{{ route('catalog') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->routeIs('catalog') ? 'bg-brand-50 text-brand-700' : '' }}">Tout le matériel</a>
             @foreach($navCategories as $c)
-                <a href="{{ route('catalog.category', $c) }}" class="py-1 hover:text-amber-700 {{ request()->route('category')?->id === $c->id ? 'text-amber-700' : '' }}">{{ $c->name }}</a>
+                <a href="{{ route('catalog.category', $c) }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->route('category')?->id === $c->id ? 'bg-brand-50 text-brand-700' : '' }}">{{ $c->name }}</a>
             @endforeach
             <span class="hidden md:block flex-1"></span>
-            <a href="{{ route('projects.index') }}" class="py-1 hover:text-amber-700 {{ request()->routeIs('projects.*') ? 'text-amber-700' : '' }}">Réalisations</a>
-            <a href="{{ route('quotes.create') }}" class="py-1 text-amber-700 font-semibold hover:underline">Demander un devis</a>
+            <a href="{{ route('projects.index') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-brand-50 hover:text-brand-700 {{ request()->routeIs('projects.*') ? 'bg-brand-50 text-brand-700' : '' }}">Réalisations</a>
+            <a href="{{ route('quotes.create') }}" class="px-3 py-1.5 rounded-full whitespace-nowrap bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200">Demander un devis</a>
         </div>
     </nav>
 </header>
@@ -58,33 +76,51 @@
     @yield('content')
 </main>
 
-<footer class="bg-slate-900 text-slate-300 mt-16">
-    <div class="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-3 gap-8 text-sm">
+<footer class="bg-brand-950 text-slate-300 mt-16">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
         <div>
-            <p class="font-bold text-white text-lg">{{ config('shop.name') }}</p>
-            <p class="mt-2">Vente de matériel et réalisation de projets clés en main : étude, fourniture, installation et suivi. Commandez en ligne ou demandez un devis.</p>
+            <a href="{{ route('home') }}" class="flex items-center gap-2">
+                <span class="w-10 h-10 rounded-2xl bg-white text-brand-800 font-black grid place-items-center text-lg">A</span>
+                <span class="font-extrabold text-white text-lg">{{ config('shop.name') }}</span>
+            </a>
+            <p class="mt-4 text-slate-400">Vente de matériel et réalisation de projets clés en main : étude, fourniture, installation et suivi.</p>
+            @if(config('shop.whatsapp'))
+            <a href="https://wa.me/{{ config('shop.whatsapp') }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 px-4 py-2 text-white">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+                Écrire sur WhatsApp
+            </a>
+            @endif
         </div>
         <div>
-            <p class="font-semibold text-white mb-2">Nous trouver</p>
-            <p>📍 {{ config('shop.address') }}</p>
-            <p>📞 {{ config('shop.phone') }}</p>
-            <p>✉️ {{ config('shop.email') }}</p>
-            <p>🕗 {{ config('shop.hours') }}</p>
-        </div>
-        <div>
-            <p class="font-semibold text-white mb-2">Informations</p>
-            <ul class="space-y-1">
+            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">{{ config('shop.name') }}</p>
+            <ul class="space-y-2.5">
+                <li><a class="hover:text-white" href="{{ route('pages.about') }}">À propos</a></li>
                 <li><a class="hover:text-white" href="{{ route('projects.index') }}">Nos réalisations</a></li>
                 <li><a class="hover:text-white" href="{{ route('quotes.create') }}">Demander un devis</a></li>
-                <li><a class="hover:text-white" href="{{ route('pages.about') }}">À propos</a></li>
                 <li><a class="hover:text-white" href="{{ route('pages.contact') }}">Contact</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">Informations</p>
+            <ul class="space-y-2.5">
                 <li><a class="hover:text-white" href="{{ route('pages.terms') }}">Conditions de vente</a></li>
+                <li><a class="hover:text-white" href="{{ route('catalog') }}">Tout le matériel</a></li>
+                <li><a class="hover:text-white" href="{{ route('account.orders') }}">Suivre ma commande</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="font-bold text-white uppercase tracking-wide text-xs mb-4">Nous trouver</p>
+            <ul class="space-y-2.5 text-slate-400">
+                <li>{{ config('shop.address') }}</li>
+                <li>{{ config('shop.phone') }}</li>
+                <li>{{ config('shop.email') }}</li>
+                <li>{{ config('shop.hours') }}</li>
             </ul>
         </div>
     </div>
-    <div class="border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <p>© {{ date('Y') }} {{ config('shop.name') }} · Tous droits réservés</p>
+    <div class="border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <p>© {{ date('Y') }} {{ config('shop.name') }}. Tous droits réservés.</p>
             <a href="https://wa.me/2250715085142" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-white" title="Contacter Codyng sur WhatsApp (07 15 08 51 42)">
                 <span class="text-sm">Développé par</span>
                 <span class="bg-white rounded-lg px-2 py-1"><img src="{{ asset('images/codyng.webp') }}" alt="Codyng – Web développeur" class="h-14 w-auto"></span>
@@ -92,5 +128,8 @@
         </div>
     </div>
 </footer>
+<button x-show="top" x-cloak x-transition @click="window.scrollTo({ top: 0, behavior: 'smooth' })" class="fixed bottom-5 right-5 z-40 w-11 h-11 grid place-items-center rounded-xl bg-amber-400 text-slate-900 shadow-lg hover:bg-amber-300" aria-label="Revenir en haut">
+    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 15 6-6 6 6"/></svg>
+</button>
 </body>
 </html>

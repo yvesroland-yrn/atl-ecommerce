@@ -10,11 +10,11 @@
             <div class="card p-5">
                 <h2 class="font-semibold mb-4">1. Mode de réception</h2>
                 <div class="grid sm:grid-cols-2 gap-3">
-                    <label class="card p-4 cursor-pointer" :class="mode === 'livraison' && 'border-amber-500! ring-2 ring-amber-200'">
+                    <label class="card p-4 cursor-pointer" :class="mode === 'livraison' && 'border-brand-500! ring-2 ring-brand-200'">
                         <input type="radio" name="delivery_method" value="livraison" x-model="mode" class="mr-2"> <strong>Livraison à domicile</strong>
                         <p class="text-sm text-slate-500 mt-1">{{ fcfa($shippingFee) }} · paiement à la livraison</p>
                     </label>
-                    <label class="card p-4 cursor-pointer" :class="mode === 'retrait' && 'border-amber-500! ring-2 ring-amber-200'">
+                    <label class="card p-4 cursor-pointer" :class="mode === 'retrait' && 'border-brand-500! ring-2 ring-brand-200'">
                         <input type="radio" name="delivery_method" value="retrait" x-model="mode" class="mr-2"> <strong>Retrait en boutique</strong>
                         <p class="text-sm text-slate-500 mt-1">Gratuit · paiement en boutique</p>
                     </label>

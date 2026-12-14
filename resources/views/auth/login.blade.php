@@ -8,11 +8,11 @@
     <div><label class="label">Mot de passe</label><input class="input" type="password" name="password" required></div>
     <div class="flex justify-between items-center text-sm">
         <label class="flex items-center gap-2"><input type="checkbox" name="remember"> Rester connecté</label>
-        <a href="{{ route('password.request') }}" class="text-amber-700 hover:underline">Mot de passe oublié ?</a>
+        <a href="{{ route('password.request') }}" class="text-brand-700 hover:underline">Mot de passe oublié ?</a>
     </div>
     <button class="btn-primary w-full">Se connecter</button>
 </form>
-<p class="text-sm text-center mt-4">Pas encore de compte ? <a href="{{ route('register') }}" class="text-amber-700 font-medium hover:underline">Créer un compte</a></p>
+<p class="text-sm text-center mt-4">Pas encore de compte ? <a href="{{ route('register') }}" class="text-brand-700 font-medium hover:underline">Créer un compte</a></p>
 @endsection
 @section('below')
 @if(config('app.demo'))

@@ -15,7 +15,7 @@
         <tbody>
         @foreach($products as $p)
             <tr>
-                <td class="w-12"><x-cover :product="$p" class="w-10!" /></td>
+                <td class="w-12"><x-cover :product="$p" size="sm" class="w-10! rounded-lg!" /></td>
                 <td><span class="font-medium">{{ $p->title }}</span>@if($p->is_featured) <span class="badge bg-amber-100 text-amber-800">★ Mis en avant</span>@endif<div class="text-xs text-slate-500">{{ $p->brand }} {{ $p->sku }}</div></td>
                 <td>{{ $p->category?->name ?? '—' }}</td>
                 <td class="text-right">{{ fcfa($p->price) }}</td>

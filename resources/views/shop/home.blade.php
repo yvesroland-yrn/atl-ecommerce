@@ -1,73 +1,111 @@
 @extends('layouts.shop')
 @section('content')
-<section class="bg-gradient-to-br from-slate-900 via-slate-800 to-sky-900 text-white">
-    <div class="max-w-7xl mx-auto px-4 py-14 md:py-20 grid md:grid-cols-2 gap-10 items-center">
-        <div>
-            <p class="text-amber-400 font-semibold text-sm">{{ config('shop.tagline') }}</p>
-            <h1 class="text-4xl md:text-5xl font-extrabold mt-3 leading-tight">Le bon matériel, et l'équipe pour réaliser votre projet.</h1>
-            <p class="mt-4 text-slate-300 text-lg">Achetez votre matériel en ligne, ou confiez-nous votre projet : étude, fourniture, installation et suivi.</p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('catalog') }}" class="btn-primary text-base px-6 py-3">Voir le matériel</a>
-                <a href="{{ route('quotes.create') }}" class="btn text-base px-6 py-3 border border-white/30 hover:bg-white/10">Demander un devis</a>
+@php
+    $slides = [
+        ['eyebrow' => 'Énergie solaire', 'title' => 'Passez au solaire', 'accent' => 'avec ATL', 'text' => 'Kits, panneaux, onduleurs et batteries : étude, fourniture et installation clés en main.', 'cta' => 'Demander une étude', 'url' => route('quotes.create'), 'from' => '#0b2a30', 'to' => '#106672', 'slug' => 'energie-solaire'],
+        ['eyebrow' => 'Matériel professionnel', 'title' => 'Le bon matériel,', 'accent' => 'au bon prix', 'text' => 'Informatique, réseau, électricité, sécurité et outillage, livré à Abidjan ou à retirer gratuitement.', 'cta' => 'Voir le catalogue', 'url' => route('catalog'), 'from' => '#13232f', 'to' => '#1e3a5f', 'slug' => 'informatique'],
+        ['eyebrow' => 'Nos réalisations', 'title' => 'Des projets', 'accent' => 'livrés clés en main', 'text' => 'Centrales solaires, câblage réseau, vidéosurveillance : découvrez ce que nous avons réalisé.', 'cta' => 'Voir nos réalisations', 'url' => route('projects.index'), 'from' => '#1f1b2e', 'to' => '#3b2f5c', 'slug' => 'securite'],
+    ];
+@endphp
+
+<section class="max-w-7xl mx-auto px-4 pt-2" x-data="{ i: 0, n: {{ count($slides) }}, t: null, go(k) { this.i = (k + this.n) % this.n }, start() { this.t = setInterval(() => this.go(this.i + 1), 6000) } }" x-init="start()" @mouseenter="clearInterval(t)" @mouseleave="start()">
+    <div class="relative overflow-hidden rounded-3xl shadow-sm h-64 sm:h-72 md:h-80">
+        @foreach($slides as $k => $s)
+            <div x-show="i === {{ $k }}" x-transition.opacity.duration.500ms @if($k) x-cloak @endif class="absolute inset-0" style="background: linear-gradient(120deg, {{ $s['from'] }}, {{ $s['to'] }})">
+                <svg class="absolute inset-0 w-full h-full opacity-10" aria-hidden="true"><defs><pattern id="g{{ $k }}" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0v48" fill="none" stroke="#fff" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g{{ $k }})"/></svg>
+                <x-cat-icon :slug="$s['slug']" class="hidden md:block absolute right-16 top-1/2 -translate-y-1/2 w-64 h-64 text-white/15" />
+                <div class="relative h-full flex flex-col justify-center px-8 sm:px-16 max-w-3xl">
+                    <p class="text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">{{ $s['eyebrow'] }}</p>
+                    <h1 class="mt-2 text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight">{{ $s['title'] }} <span class="text-amber-300">{{ $s['accent'] }}</span></h1>
+                    <p class="mt-3 text-slate-200 max-w-xl">{{ $s['text'] }}</p>
+                    <div class="mt-6"><a href="{{ $s['url'] }}" class="btn-accent px-6! py-3!">{{ $s['cta'] }} →</a></div>
+                </div>
             </div>
-        </div>
-        <div class="hidden md:grid grid-cols-2 gap-4">
-            @foreach($featured->take(4) as $p)<x-cover :product="$p" class="{{ $loop->odd ? '' : 'translate-y-6' }}" />@endforeach
+        @endforeach
+        <button type="button" @click="go(i - 1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-white/80 hover:bg-white text-slate-800 text-xl shadow" aria-label="Diapositive précédente">‹</button>
+        <button type="button" @click="go(i + 1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-white/80 hover:bg-white text-slate-800 text-xl shadow" aria-label="Diapositive suivante">›</button>
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+            @foreach($slides as $k => $s)<button type="button" @click="go({{ $k }})" class="h-2 rounded-full bg-white transition-all" :class="i === {{ $k }} ? 'w-6' : 'w-2 opacity-50'" aria-label="Diapositive {{ $k + 1 }}"></button>@endforeach
         </div>
     </div>
 </section>
 
-<section class="max-w-7xl mx-auto px-4 mt-12">
-    <h2 class="text-2xl font-bold mb-5">Nos catégories de matériel</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        @foreach($categories as $c)
-            <a href="{{ route('catalog.category', $c) }}" class="card p-4 hover:border-amber-400 hover:shadow transition">
-                <p class="font-semibold">{{ $c->name }}</p>
-                <p class="text-xs text-slate-500">{{ $c->products_count }} produit(s)</p>
+@php
+    $tiles = [
+        ['Demander un devis', 'Réponse sous 48 h', route('quotes.create'), '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'],
+        ['Nos réalisations', 'Projets livrés', route('projects.index'), '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>'],
+        ['Livraison', fcfa(config('shop.shipping_fee')).' à Abidjan', route('pages.terms'), '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'],
+        ['Paiement', 'À la livraison', route('pages.terms'), '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>'],
+        ['Matériel garanti', 'Installation par nos techniciens', route('pages.about'), '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
+    ];
+@endphp
+<section class="max-w-7xl mx-auto px-4 mt-5">
+    <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+        @foreach($tiles as [$t, $sub, $url, $icon])
+            <a href="{{ $url }}" class="flex-1 min-w-52 flex items-center gap-3 bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-slate-100 hover:border-brand-200 hover:shadow transition">
+                <span class="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-brand-600 text-white"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg></span>
+                <span class="leading-tight min-w-0"><span class="block font-bold text-slate-900 truncate">{{ $t }}</span><span class="block text-xs text-slate-500 truncate">{{ $sub }}</span></span>
             </a>
         @endforeach
     </div>
 </section>
 
-<section class="max-w-7xl mx-auto px-4 mt-14">
-    <div class="flex items-end justify-between mb-5"><h2 class="text-2xl font-bold">Produits phares</h2><a href="{{ route('catalog') }}" class="text-sm text-amber-700 hover:underline">Tout le matériel →</a></div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-        @foreach($featured as $p)<x-product-card :product="$p" />@endforeach
-    </div>
-</section>
+<div class="max-w-7xl mx-auto px-4 mt-6">
+<div class="panel space-y-12">
 
-@if($projects->isNotEmpty())
-<section class="bg-slate-900 text-white mt-16 py-14">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="flex items-end justify-between mb-6">
-            <div><h2 class="text-2xl font-bold">Nos dernières réalisations</h2><p class="text-slate-400 text-sm">Des projets livrés clés en main pour nos clients.</p></div>
-            <a href="{{ route('projects.index') }}" class="text-sm text-amber-400 hover:underline">Toutes les réalisations →</a>
+    <section>
+        <x-section-head title="Nos catégories" :count="$categories->count().' catégories'" :link="route('catalog')" link-label="Tout le matériel" />
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+            @foreach($categories as $c)
+                <a href="{{ route('catalog.category', $c) }}" class="group bg-white rounded-2xl p-4 text-center border border-slate-100 shadow-sm hover:border-brand-200 hover:shadow transition">
+                    <span class="mx-auto w-14 h-14 grid place-items-center rounded-full bg-brand-50 text-brand-700 group-hover:bg-brand-600 group-hover:text-white transition"><x-cat-icon :slug="$c->slug" class="w-7 h-7" /></span>
+                    <span class="block mt-2 text-sm font-semibold leading-tight">{{ $c->name }}</span>
+                    <span class="block text-xs text-slate-400">{{ $c->products_count }} produit(s)</span>
+                </a>
+            @endforeach
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-slate-800">
+    </section>
+
+    <section x-data>
+        <x-section-head title="Produits phares" :count="$featured->count().' produit(s)'" :link="route('catalog')" scroller="featured" />
+        <div x-ref="featured" class="flex gap-4 overflow-x-auto no-scrollbar snap-x scroll-smooth pb-2">
+            @foreach($featured as $p)<div class="snap-start shrink-0 w-[46%] sm:w-[31%] lg:w-[23.5%] xl:w-[19%]"><x-product-card :product="$p" /></div>@endforeach
+        </div>
+    </section>
+
+    @foreach($categories->where('products_count', '>', 0)->take(3) as $c)
+        @php($items = $c->products()->published()->latest()->limit(10)->get())
+        <section x-data>
+            <x-section-head :title="$c->name" :count="$c->products_count.' disponible(s)'" :link="route('catalog.category', $c)" scroller="cat{{ $c->id }}" />
+            <div x-ref="cat{{ $c->id }}" class="flex gap-4 overflow-x-auto no-scrollbar snap-x scroll-smooth pb-2">
+                @foreach($items as $p)<div class="snap-start shrink-0 w-[46%] sm:w-[31%] lg:w-[23.5%] xl:w-[19%]"><x-product-card :product="$p" /></div>@endforeach
+            </div>
+        </section>
+    @endforeach
+
+    @if($projects->isNotEmpty())
+    <section>
+        <x-section-head title="Nos dernières réalisations" :count="$projects->count().' projets récents'" :link="route('projects.index')" link-label="Toutes les réalisations" />
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach($projects as $project)<x-project-card :project="$project" />@endforeach
         </div>
-    </div>
-</section>
-@endif
+    </section>
+    @endif
 
-<section class="max-w-7xl mx-auto px-4 mt-14">
-    <h2 class="text-2xl font-bold mb-5">Meilleures ventes</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
-        @foreach($bestSellers as $p)<x-product-card :product="$p" />@endforeach
-    </div>
-</section>
+    <section x-data>
+        <x-section-head title="Meilleures ventes" scroller="best" />
+        <div x-ref="best" class="flex gap-4 overflow-x-auto no-scrollbar snap-x scroll-smooth pb-2">
+            @foreach($bestSellers as $p)<div class="snap-start shrink-0 w-[46%] sm:w-[31%] lg:w-[23.5%] xl:w-[19%]"><x-product-card :product="$p" /></div>@endforeach
+        </div>
+    </section>
 
-<section class="max-w-7xl mx-auto px-4 mt-14 grid sm:grid-cols-4 gap-4">
-    <div class="card p-5"><p class="font-semibold">1. Étude</p><p class="text-sm text-slate-600 mt-1">Visite, analyse de vos besoins et conseil sur le bon matériel.</p></div>
-    <div class="card p-5"><p class="font-semibold">2. Devis</p><p class="text-sm text-slate-600 mt-1">Un devis détaillé sous 48 h, sans engagement.</p></div>
-    <div class="card p-5"><p class="font-semibold">3. Fourniture et installation</p><p class="text-sm text-slate-600 mt-1">Matériel garanti, posé par nos techniciens.</p></div>
-    <div class="card p-5"><p class="font-semibold">4. Suivi</p><p class="text-sm text-slate-600 mt-1">Maintenance et service après-vente.</p></div>
-</section>
-
-<section class="max-w-7xl mx-auto px-4 mt-10">
-    <div class="rounded-2xl bg-amber-500 text-slate-900 p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6 justify-between">
-        <div><h2 class="text-2xl font-extrabold">Vous avez un projet ?</h2><p class="mt-1">Décrivez-le en quelques lignes : nous vous rappelons avec une proposition chiffrée.</p></div>
-        <a href="{{ route('quotes.create') }}" class="btn-dark text-base px-6 py-3">Demander un devis gratuit</a>
-    </div>
-</section>
+    <section class="rounded-3xl bg-gradient-to-r from-brand-700 to-brand-500 text-white p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6 justify-between">
+        <div>
+            <h2 class="text-2xl font-extrabold">Vous avez un projet ?</h2>
+            <p class="mt-1 text-brand-50">Étude, devis sous 48 h, fourniture, installation et suivi : décrivez votre besoin en quelques lignes.</p>
+        </div>
+        <a href="{{ route('quotes.create') }}" class="btn-accent text-base px-6! py-3! shrink-0">Demander un devis gratuit</a>
+    </section>
+</div>
+</div>
 @endsection

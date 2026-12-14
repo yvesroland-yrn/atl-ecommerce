@@ -11,5 +11,5 @@
     <div><label class="label">Confirmer le mot de passe</label><input class="input" type="password" name="password_confirmation" required></div>
     <button class="btn-primary w-full">Créer mon compte</button>
 </form>
-<p class="text-sm text-center mt-4">Déjà client ? <a href="{{ route('login') }}" class="text-amber-700 font-medium hover:underline">Se connecter</a></p>
+<p class="text-sm text-center mt-4">Déjà client ? <a href="{{ route('login') }}" class="text-brand-700 font-medium hover:underline">Se connecter</a></p>
 @endsection

@@ -13,7 +13,7 @@
     <ol class="flex mb-6 text-xs sm:text-sm">
         @foreach($steps as $key => $label)
             <li class="flex-1 text-center">
-                <div class="h-2 rounded-full mx-1 {{ $loop->index <= $current ? 'bg-amber-500' : 'bg-slate-200' }}"></div>
+                <div class="h-2 rounded-full mx-1 {{ $loop->index <= $current ? 'bg-brand-500' : 'bg-slate-200' }}"></div>
                 <p class="mt-1 {{ $loop->index <= $current ? 'font-semibold' : 'text-slate-400' }}">{{ $label }}</p>
             </li>
         @endforeach
