@@ -11,7 +11,7 @@ class Product extends Model
     public const LOW_STOCK = 5;
 
     protected $fillable = [
-        'category_id', 'title', 'slug', 'author', 'publisher', 'isbn', 'description',
+        'category_id', 'title', 'slug', 'brand', 'sku', 'description', 'specs', 'warranty',
         'price', 'old_price', 'stock', 'image_url', 'is_featured', 'is_published',
     ];
 
@@ -43,8 +43,8 @@ class Product extends Model
         }
 
         return $query->where(fn (Builder $q) => $q->where('title', 'like', "%{$term}%")
-            ->orWhere('author', 'like', "%{$term}%")
-            ->orWhere('isbn', 'like', "%{$term}%"));
+            ->orWhere('brand', 'like', "%{$term}%")
+            ->orWhere('sku', 'like', "%{$term}%"));
     }
 
     public function inStock(): bool
@@ -69,6 +69,15 @@ class Product extends Model
         return $this->old_price && $this->old_price > $this->price
             ? (int) round(100 - $this->price * 100 / $this->old_price)
             : null;
+    }
+
+    /** Caractéristiques : une ligne « Clé : valeur » par caractéristique. */
+    public function specList(): array
+    {
+        return collect(preg_split('/\r?\n/', (string) $this->specs))
+            ->map(fn ($l) => trim($l))->filter()
+            ->map(fn ($l) => str_contains($l, ':') ? array_map('trim', explode(':', $l, 2)) : [$l, ''])
+            ->values()->all();
     }
 
     public function getRouteKeyName(): string

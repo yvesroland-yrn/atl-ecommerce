@@ -1,62 +1,42 @@
-# ATL Shop — Site e-commerce de la Librairie ATL
+# ATL — Projets & matériel (site e-commerce)
 
-Boutique en ligne Laravel 13 / MySQL de la librairie ATL : catalogue, panier, commande avec livraison ou retrait en boutique, comptes clients et back-office.
+Site vitrine et boutique d'ATL : catalogue de matériel (informatique, réseau, solaire, électricité,
+sécurité, outillage), réalisations de l'entreprise, demandes de devis et commandes avec paiement
+à la livraison. Laravel 13, MySQL, Tailwind (compilé dans `public/build`), montants en FCFA.
 
 ## Fonctionnalités
+- **Catalogue** : catégories, recherche (nom, marque, référence), tri, fiche produit avec
+  caractéristiques techniques, garantie et bouton « Demander un devis ».
+- **Réalisations** : vitrine des projets réalisés (secteur, client, lieu, date), filtre par secteur.
+- **Devis** : formulaire public (prérempli depuis un produit ou une réalisation), anti-spam,
+  numéro `DEV-AAAAMMJJ-0001`, suivi des statuts dans l'administration.
+- **Commandes** : panier, compte client, livraison ou retrait, paiement à la livraison.
+- **Administration** (`/admin`) : tableau de bord, commandes, devis, produits, réalisations,
+  catégories, clients.
 
-**Boutique (clients)**
-- Accueil : coups de cœur, meilleures ventes, nouveautés, rayons.
-- Catalogue par catégorie, recherche (titre, auteur, ISBN), tri par prix / titre, filtre « disponibles ».
-- Fiche produit : disponibilité (« En stock », « Plus que N », « Rupture »), prix barré, articles du même rayon.
-- Panier en session (quantités plafonnées au stock).
-- Commande : livraison à domicile (frais fixes, 1 000 FCFA par défaut) ou retrait gratuit en boutique, paiement à la réception.
-- Compte client : inscription, connexion, mot de passe oublié, historique et suivi des commandes, annulation tant que la commande est « En attente », profil.
-- Pages À propos, Contact (téléphone, WhatsApp, e-mail), Conditions de vente.
-
-**Administration (`/admin`)**
-- Tableau de bord : commandes du jour, en attente, CA du mois, clients, ruptures.
-- Commandes : filtres, détail, changement de statut (en attente → confirmée → expédiée → livrée, ou annulée), appel / WhatsApp au client.
-- Produits : création, modification, prix barré, stock, image (URL), mise en avant, publication.
-- Catégories (ordre d'affichage) et liste des clients.
-
-Règles : les prix sont relus en base à la validation et figés dans la commande ; le stock est réservé dans une transaction (verrou de ligne) et restitué si la commande est annulée.
-
-## Installation locale
-
-Prérequis : PHP 8.3+, Composer, MySQL 8 (ou MariaDB 10.6+), Node.js 20+ (seulement pour recompiler le CSS).
-
+## Installation (MySQL)
 ```bash
-git clone https://github.com/yvesroland-yrn/atl-ecommerce.git
-cd atl-ecommerce
-composer install
-cp .env.example .env
-php artisan key:generate
-```
-
-```sql
-CREATE DATABASE atl_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-```bash
+composer install && npm install && npm run build
+cp .env.example .env && php artisan key:generate
+# Renseigner DB_DATABASE=atl_shop, DB_USERNAME, DB_PASSWORD dans .env
 php artisan migrate --seed
 php artisan serve
 ```
+Comptes de démonstration (mot de passe `password`) : `admin@atl.test`, `client@atl.test`.
 
-Comptes de démonstration (mot de passe `password`) : client `client@atl.test`, administrateur `admin@atl.test`.
+## Tests
+```bash
+php artisan test
+```
 
-Paramètres de la boutique dans `.env` : `SHOP_SHIPPING_FEE`, `SHOP_PHONE`, `SHOP_WHATSAPP`, `SHOP_EMAIL`, `SHOP_ADDRESS`, `SHOP_HOURS`.
-Les e-mails (mot de passe oublié) partent dans `storage/logs` tant que `MAIL_MAILER=log` ; configurez un SMTP pour la production.
+## Démo sur Vercel
+`vercel.json` utilise le runtime `vercel-php`. Par défaut la démo tourne sur une base SQLite
+embarquée (`database/demo.sqlite`, copiée dans `/tmp` au démarrage : les modifications sont
+temporaires). La clé `APP_KEY` est générée aléatoirement à chaque build.
 
-Tests : `php artisan test`. CSS/JS déjà compilés dans `public/build` (`npm install && npm run build` pour les modifier).
+Pour une base MySQL persistante (ex. TiDB Cloud, gratuit), définir sur Vercel :
+`DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`,
+`MYSQL_ATTR_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`, puis lancer les migrations depuis un poste.
 
-## Déploiement de la démo sur Vercel
-
-Identique à ATL Stock, avec la base `atl_shop` :
-
-1. Base MySQL externe ([TiDB Cloud Starter](https://www.pingcap.com/tidb-cloud-starter/), compatible MySQL et gratuit) avec une base `atl_shop`.
-2. Depuis votre poste : `DB_HOST=... DB_PORT=... DB_DATABASE=atl_shop DB_USERNAME=... DB_PASSWORD=... php artisan migrate --seed --force`.
-3. [vercel.com/new](https://vercel.com/new) → importer `atl-ecommerce` (Framework : **Other**).
-4. Variables d'environnement : `APP_KEY`, `APP_URL`, `APP_DEMO=true`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=atl_shop`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`, `DB_SSL_VERIFY=true`.
-5. Redéployer.
-
-Sur Vercel il n'y a pas de disque persistant : les images produits sont donc des URL, les sessions sont en cookie chiffré.
+Pour regénérer la base de démo :
+`touch database/demo.sqlite && DB_CONNECTION=sqlite DB_DATABASE=$PWD/database/demo.sqlite php artisan migrate:fresh --seed`

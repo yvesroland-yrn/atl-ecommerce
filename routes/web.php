@@ -8,13 +8,20 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 // Boutique publique
 Route::get('/', HomeController::class)->name('home');
 Route::get('/catalogue', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/categorie/{category}', [CatalogController::class, 'index'])->name('catalog.category');
-Route::get('/livre/{product}', [CatalogController::class, 'show'])->name('product.show');
+Route::get('/produit/{product}', [CatalogController::class, 'show'])->name('product.show');
+Route::get('/realisations', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/realisations/{project}', [ProjectController::class, 'show'])->name('projects.show');
+Route::get('/devis', [QuoteController::class, 'create'])->name('quotes.create');
+Route::post('/devis', [QuoteController::class, 'store'])->middleware('throttle:5,1')->name('quotes.store');
+Route::get('/devis/merci', [QuoteController::class, 'thanks'])->name('quotes.thanks');
 Route::get('/panier', [CartController::class, 'index'])->name('cart.index');
 Route::post('/panier/{product}', [CartController::class, 'add'])->name('cart.add');
 Route::patch('/panier/{product}', [CartController::class, 'update'])->name('cart.update');
@@ -59,4 +66,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/commandes/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}/statut', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
     Route::get('/clients', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::resource('realisations', Admin\ProjectController::class)->parameters(['realisations' => 'project'])->names('projects')->except('show');
+    Route::get('/devis', [Admin\QuoteController::class, 'index'])->name('quotes.index');
+    Route::get('/devis/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');
+    Route::patch('/devis/{quote}/statut', [Admin\QuoteController::class, 'updateStatus'])->name('quotes.status');
 });

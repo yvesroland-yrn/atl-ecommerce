@@ -15,7 +15,7 @@ class ShopTest extends TestCase
 
     private function product(int $stock = 10, int $price = 5000): Product
     {
-        return Product::create(['title' => 'Livre '.uniqid(), 'slug' => 'livre-'.uniqid(), 'price' => $price, 'stock' => $stock, 'is_published' => true]);
+        return Product::create(['title' => 'Produit '.uniqid(), 'slug' => 'produit-'.uniqid(), 'brand' => 'ATL', 'price' => $price, 'stock' => $stock, 'is_published' => true]);
     }
 
     private function customer(): User
@@ -130,7 +130,7 @@ class ShopTest extends TestCase
         $this->seed();
         $product = Product::first();
         $category = Category::first();
-        foreach (['/', '/catalogue', '/catalogue?q=kourouma&sort=prix_asc', "/categorie/{$category->slug}", "/livre/{$product->slug}", '/panier',
+        foreach (['/', '/catalogue', '/catalogue?q=onduleur&sort=prix_asc', "/categorie/{$category->slug}", "/produit/{$product->slug}", '/panier', '/realisations', "/realisations/".\App\Models\Project::first()->slug, '/devis', "/devis?produit={$product->slug}",
             '/a-propos', '/contact', '/conditions-de-vente', '/connexion', '/inscription', '/mot-de-passe-oublie'] as $url) {
             $this->get($url)->assertOk();
         }
@@ -144,8 +144,24 @@ class ShopTest extends TestCase
 
         $admin = User::where('is_admin', true)->first();
         foreach (['/admin', '/admin/commandes', "/admin/commandes/{$order->number}", '/admin/produits', '/admin/produits/create',
-            "/admin/produits/{$product->slug}/edit", '/admin/categories', '/admin/clients'] as $url) {
+            "/admin/produits/{$product->slug}/edit", '/admin/categories', '/admin/clients', '/admin/devis', '/admin/realisations', '/admin/realisations/create', '/admin/devis/'.\App\Models\QuoteRequest::first()->id] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
+    }
+
+    public function test_visitor_can_request_a_quote(): void
+    {
+        $product = $this->product();
+        $this->post('/devis', ['name' => 'Awa Koné', 'phone' => '0700000000', 'email' => 'awa@example.com', 'city' => 'Abidjan',
+            'subject' => 'Installation solaire', 'message' => 'Besoin d\'un devis pour un kit 3 kVA.', 'product_id' => $product->id])
+            ->assertRedirect('/devis/merci');
+        $this->assertDatabaseHas('quote_requests', ['name' => 'Awa Koné', 'status' => 'nouveau', 'product_id' => $product->id]);
+    }
+
+    public function test_quote_honeypot_blocks_bots(): void
+    {
+        $this->post('/devis', ['name' => 'Bot', 'phone' => '1', 'subject' => 'x', 'message' => 'spam', 'website' => 'http://spam'])
+            ->assertSessionHasErrors('website');
+        $this->assertDatabaseCount('quote_requests', 0);
     }
 }

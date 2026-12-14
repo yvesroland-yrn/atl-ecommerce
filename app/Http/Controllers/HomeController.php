@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Project;
 
 class HomeController extends Controller
 {
@@ -21,6 +22,8 @@ class HomeController extends Controller
         }
         $categories = Category::withCount(['products' => fn ($q) => $q->published()])->orderBy('position')->get();
 
-        return view('shop.home', compact('featured', 'latest', 'bestSellers', 'categories'));
+        $projects = Project::published()->orderByDesc('is_featured')->orderByDesc('completed_on')->limit(3)->get();
+
+        return view('shop.home', compact('featured', 'latest', 'bestSellers', 'categories', 'projects'));
     }
 }

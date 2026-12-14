@@ -10,14 +10,15 @@
             @foreach($categories as $c)<option value="{{ $c->id }}" @selected(old('category_id', $product->category_id) == $c->id)>{{ $c->name }}</option>@endforeach
         </select>
     </div>
-    <div><label class="label">Auteur</label><input class="input" name="author" value="{{ old('author', $product->author) }}"></div>
-    <div><label class="label">Éditeur</label><input class="input" name="publisher" value="{{ old('publisher', $product->publisher) }}"></div>
-    <div><label class="label">ISBN</label><input class="input" name="isbn" value="{{ old('isbn', $product->isbn) }}"></div>
+    <div><label class="label">Marque</label><input class="input" name="brand" value="{{ old('brand', $product->brand) }}"></div>
+    <div><label class="label">Référence fabricant</label><input class="input" name="sku" value="{{ old('sku', $product->sku) }}"></div>
+    <div><label class="label">Garantie</label><input class="input" name="warranty" value="{{ old('warranty', $product->warranty) }}" placeholder="ex. 12 mois"></div>
     <div><label class="label">Prix (FCFA) *</label><input class="input" type="number" min="0" name="price" value="{{ old('price', $product->price) }}" required></div>
     <div><label class="label">Ancien prix (barré)</label><input class="input" type="number" min="0" name="old_price" value="{{ old('old_price', $product->old_price) }}"></div>
     <div><label class="label">Stock *</label><input class="input" type="number" min="0" name="stock" value="{{ old('stock', $product->stock ?? 0) }}" required></div>
     <div class="md:col-span-3"><label class="label">URL de l'image (couverture)</label><input class="input" type="url" name="image_url" value="{{ old('image_url', $product->image_url) }}" placeholder="https://… (laisser vide pour une couverture générée)"></div>
-    <div class="md:col-span-3"><label class="label">Description</label><textarea class="input" rows="5" name="description">{{ old('description', $product->description) }}</textarea></div>
+    <div class="md:col-span-3"><label class="label">Description</label><textarea class="input" rows="4" name="description">{{ old('description', $product->description) }}</textarea></div>
+    <div class="md:col-span-3"><label class="label">Caractéristiques (une par ligne, format « Puissance : 5 kW »)</label><textarea class="input font-mono" rows="5" name="specs">{{ old('specs', $product->specs) }}</textarea></div>
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $product->is_published))> Publié sur la boutique</label>
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))> Mettre en avant (accueil)</label>
     <div class="md:col-span-3 flex gap-2"><button class="btn-primary">Enregistrer</button><a href="{{ route('admin.products.index') }}" class="btn-light">Annuler</a></div>

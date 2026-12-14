@@ -4,13 +4,15 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Project;
+use App\Models\QuoteRequest;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Données de démonstration. Mot de passe des comptes : password
+ * Données de démonstration (à remplacer par le vrai catalogue ATL). Mot de passe des comptes : password
  */
 class DatabaseSeeder extends Seeder
 {
@@ -21,58 +23,60 @@ class DatabaseSeeder extends Seeder
         $client = User::create(['name' => 'Fatou Diabaté', 'email' => 'client@atl.test', 'phone' => '0701020304', 'password' => 'password']);
         $client2 = User::create(['name' => 'Jean-Marc N\'Dri', 'email' => 'jm@atl.test', 'phone' => '0505060708', 'password' => 'password']);
 
-        $cats = collect(['Romans africains', 'Scolaire', 'Jeunesse', 'Religion', 'Développement personnel', 'Papeterie'])
+        $cats = collect(['Informatique', 'Réseau & télécom', 'Énergie solaire', 'Électricité', 'Sécurité & vidéosurveillance', 'Outillage'])
             ->mapWithKeys(fn ($name, $i) => [$name => Category::create(['name' => $name, 'slug' => Str::slug($name), 'position' => $i + 1])]);
 
+        // [catégorie, nom, marque, réf., prix, ancien prix, stock, phare, garantie, description, caractéristiques]
         $items = [
-            ['Romans africains', 'L\'Aventure ambiguë', 'Cheikh Hamidou Kane', 'Julliard', 5000, null, 12, true, 'Samba Diallo, jeune Diallobé, est envoyé à l\'école étrangère. Un classique sur la rencontre entre deux cultures.'],
-            ['Romans africains', 'Une si longue lettre', 'Mariama Bâ', 'NEA', 4000, 4500, 15, true, 'Ramatoulaye écrit à son amie Aïssatou : un roman épistolaire majeur de la littérature africaine.'],
-            ['Romans africains', 'Allah n\'est pas obligé', 'Ahmadou Kourouma', 'Seuil', 6500, null, 8, true, 'Le récit de Birahima, enfant-soldat, prix Renaudot 2000.'],
-            ['Romans africains', 'Les Soleils des indépendances', 'Ahmadou Kourouma', 'Seuil', 6000, null, 3, false, 'Fama, dernier descendant des princes Doumbouya, face aux indépendances.'],
-            ['Romans africains', 'Le Monde s\'effondre', 'Chinua Achebe', 'Présence Africaine', 5500, null, 10, false, 'Okonkwo et le village d\'Umuofia face à l\'arrivée des colons.'],
-            ['Romans africains', 'L\'Enfant noir', 'Camara Laye', 'Plon', 4500, null, 0, false, 'Souvenirs d\'enfance en Haute-Guinée.'],
-            ['Scolaire', 'Mathématiques CM2', 'Collectif', 'NEI-CEDA', 3900, null, 40, true, 'Manuel conforme au programme officiel.'],
-            ['Scolaire', 'Français 6e', 'Collectif', 'NEI-CEDA', 4900, null, 25, false, 'Lecture, grammaire, conjugaison et expression écrite.'],
-            ['Scolaire', 'Physique-Chimie Terminale D', 'Collectif', 'Hachette', 8500, 9500, 4, false, 'Cours, exercices corrigés et sujets type bac.'],
-            ['Scolaire', 'Dictionnaire Le Robert Junior', 'Le Robert', 'Le Robert', 12500, null, 7, true, 'Le dictionnaire des 7–11 ans.'],
-            ['Jeunesse', 'Aya de Yopougon – Tome 1', 'Marguerite Abouet', 'Gallimard', 9500, null, 9, true, 'La BD culte sur la vie à Yopougon dans les années 70.'],
-            ['Jeunesse', 'Contes d\'Afrique', 'Collectif', 'Flammarion', 4500, null, 11, false, 'Un recueil de contes traditionnels illustrés.'],
-            ['Jeunesse', 'Le Petit Prince', 'Antoine de Saint-Exupéry', 'Gallimard', 3800, null, 2, false, 'Le conte poétique et philosophique incontournable.'],
-            ['Religion', 'La Bible – Louis Segond', null, 'Alliance biblique', 7000, null, 14, false, 'Édition de référence, couverture rigide.'],
-            ['Religion', 'Le Saint Coran (arabe-français)', null, 'Al Bouraq', 8500, null, 10, false, 'Édition bilingue avec traduction du sens des versets.'],
-            ['Développement personnel', 'Père riche, père pauvre', 'Robert Kiyosaki', 'Un monde différent', 9000, 10000, 6, true, 'Ce que les riches enseignent à leurs enfants à propos de l\'argent.'],
-            ['Développement personnel', 'Les 7 habitudes', 'Stephen Covey', 'J\'ai lu', 6500, null, 5, false, 'Les habitudes de ceux qui réalisent tout ce qu\'ils entreprennent.'],
-            ['Développement personnel', 'L\'Alchimiste', 'Paulo Coelho', 'J\'ai lu', 4500, null, 13, true, 'Le voyage initiatique de Santiago, berger andalou.'],
-            ['Papeterie', 'Cahier 200 pages grands carreaux', null, 'Clairefontaine', 1000, null, 120, false, 'Format 17×22, papier 90 g.'],
-            ['Papeterie', 'Stylo à bille bleu (boîte de 50)', null, 'Bic', 6000, null, 8, false, 'Pointe moyenne, encre bleue.'],
-            ['Papeterie', 'Calculatrice scientifique fx-92', null, 'Casio', 13500, 15000, 4, false, 'Recommandée du collège au lycée.'],
-            ['Papeterie', 'Ardoise + craies', null, 'Maped', 1200, null, 35, false, 'Ardoise double face avec boîte de craies.'],
+            ['Informatique', 'Ordinateur portable 15,6" Core i5', 'HP', 'HP-250-G10', 425000, 465000, 8, true, '12 mois', 'Portable polyvalent pour le bureau et la gestion.', "Processeur : Intel Core i5 13e gén.\nMémoire : 8 Go\nStockage : SSD 512 Go\nÉcran : 15,6\" Full HD"],
+            ['Informatique', 'Imprimante multifonction laser', 'Canon', 'MF3010', 145000, null, 5, false, '12 mois', 'Impression, copie et numérisation en noir et blanc.', "Vitesse : 18 pages/min\nConnexion : USB"],
+            ['Informatique', 'Onduleur 1500 VA', 'APC', 'BX1500MI', 98000, null, 12, false, '24 mois', 'Protège vos équipements des coupures et surtensions.', "Puissance : 1500 VA / 900 W\nPrises : 4"],
+            ['Réseau & télécom', 'Switch 24 ports Gigabit', 'TP-Link', 'TL-SG1024', 78000, null, 10, false, '36 mois', 'Switch rackable pour réseaux de bureaux.', "Ports : 24 × 10/100/1000\nFormat : rack 19\""],
+            ['Réseau & télécom', 'Point d\'accès Wi-Fi 6 plafonnier', 'Ubiquiti', 'U6-Lite', 89000, null, 14, true, '12 mois', 'Couverture Wi-Fi professionnelle pour bureaux et hôtels.', "Norme : Wi-Fi 6\nAlimentation : PoE"],
+            ['Réseau & télécom', 'Câble réseau Cat6 (bobine 305 m)', 'Legrand', 'CAT6-305', 115000, null, 6, false, null, 'Câble UTP pour câblage structuré.', "Catégorie : 6\nLongueur : 305 m"],
+            ['Énergie solaire', 'Panneau solaire 450 W monocristallin', 'Jinko', 'JKM450M', 115000, 125000, 30, true, '10 ans', 'Panneau haut rendement pour installations résidentielles et professionnelles.', "Puissance : 450 Wc\nRendement : 20,8 %"],
+            ['Énergie solaire', 'Onduleur hybride 5 kW', 'Growatt', 'SPF-5000ES', 650000, null, 4, true, '24 mois', 'Gère panneaux, batteries et réseau électrique.', "Puissance : 5 kW\nTension batterie : 48 V"],
+            ['Énergie solaire', 'Batterie lithium 48 V 100 Ah', 'Pylontech', 'US5000', 1150000, null, 2, false, '5 ans', 'Stockage d\'énergie longue durée.', "Capacité : 4,8 kWh\nCycles : 6000"],
+            ['Électricité', 'Coffret électrique 12 modules', 'Schneider', 'MIP12112', 18500, null, 25, false, null, 'Coffret apparent pour tableaux divisionnaires.', "Modules : 12\nIndice : IP40"],
+            ['Électricité', 'Disjoncteur différentiel 40 A 30 mA', 'Legrand', 'DX3-40', 32000, null, 0, false, '12 mois', 'Protection des personnes contre les défauts.', "Calibre : 40 A\nSensibilité : 30 mA"],
+            ['Sécurité & vidéosurveillance', 'Kit vidéosurveillance 4 caméras', 'Hikvision', 'KIT-4CH', 285000, 320000, 7, true, '12 mois', 'Kit complet avec enregistreur et disque dur.', "Caméras : 4 × 2 MP\nEnregistreur : 4 voies\nDisque : 1 To"],
+            ['Sécurité & vidéosurveillance', 'Caméra IP dôme 4 MP', 'Dahua', 'IPC-HDW1431', 45000, null, 20, false, '12 mois', 'Caméra intérieure/extérieure avec vision de nuit.', "Résolution : 4 MP\nVision nocturne : 30 m"],
+            ['Outillage', 'Perforateur SDS-Plus 800 W', 'Bosch', 'GBH 2-26', 95000, null, 6, false, '12 mois', 'Perçage et burinage pour le béton.', "Puissance : 800 W\nÉnergie de frappe : 2,7 J"],
+            ['Outillage', 'Multimètre numérique', 'Fluke', '117', 135000, null, 3, false, '36 mois', 'Mesures électriques fiables pour électriciens.', "Tension : 600 V\nTrue RMS : oui"],
         ];
 
-        foreach ($items as $i => [$cat, $title, $author, $publisher, $price, $old, $stock, $featured, $desc]) {
+        foreach ($items as $i => [$cat, $title, $brand, $sku, $price, $old, $stock, $featured, $warranty, $desc, $specs]) {
             $p = Product::create([
-                'category_id' => $cats[$cat]->id,
-                'title' => $title,
-                'slug' => Str::slug($title),
-                'author' => $author,
-                'publisher' => $publisher,
-                'isbn' => $cat === 'Papeterie' ? null : '978'.str_pad((string) (2070000000 + $i * 7919), 10, '0', STR_PAD_LEFT),
-                'description' => $desc,
-                'price' => $price,
-                'old_price' => $old,
-                'stock' => $stock,
-                'is_featured' => $featured,
-                'is_published' => true,
+                'category_id' => $cats[$cat]->id, 'title' => $title, 'slug' => Str::slug($title), 'brand' => $brand, 'sku' => $sku,
+                'description' => $desc, 'specs' => $specs, 'warranty' => $warranty, 'price' => $price, 'old_price' => $old,
+                'stock' => $stock, 'is_featured' => $featured, 'is_published' => true,
             ]);
             $p->forceFill(['created_at' => now()->subDays(count($items) - $i)])->save();
         }
 
-        // Commandes de démonstration
+        $projects = [
+            ['Centrale solaire de 20 kWc pour une clinique', 'Énergie solaire', 'Clinique privée', 'Yamoussoukro', '2026-10-15', true, 'Autonomie électrique de jour et réduction de 60 % de la facture d\'électricité.', "Étude de consommation, dimensionnement, fourniture de 44 panneaux de 450 W, 4 onduleurs hybrides et 30 kWh de batteries, puis installation et mise en service.\n\nUn contrat de maintenance annuel accompagne l'installation."],
+            ['Câblage réseau et Wi-Fi d\'un immeuble de bureaux', 'Réseau & télécom', 'Groupe immobilier', 'Abidjan, Plateau', '2026-08-30', true, '120 prises réseau et une couverture Wi-Fi complète sur 4 étages.', "Câblage structuré Cat6, baie de brassage, switches administrables et 16 points d'accès Wi-Fi 6.\n\nTests et certification de chaque lien."],
+            ['Vidéosurveillance d\'un entrepôt logistique', 'Sécurité', 'Société de distribution', 'Abidjan, Yopougon', '2026-06-12', false, '32 caméras HD avec consultation à distance sur smartphone.', "Audit des zones sensibles, pose de 32 caméras IP, enregistreur 32 voies avec 30 jours d'archives et formation des agents."],
+            ['Équipement informatique d\'une école', 'Informatique', 'Groupe scolaire', 'Bouaké', '2026-04-20', false, 'Une salle informatique de 25 postes prête pour la rentrée.', "Fourniture de 25 ordinateurs, onduleurs, réseau local, imprimante et installation des logiciels pédagogiques."],
+        ];
+        foreach ($projects as [$title, $sector, $pclient, $loc, $date, $feat, $summary, $desc]) {
+            Project::create(['title' => $title, 'slug' => Str::slug($title), 'sector' => $sector, 'client' => $pclient, 'location' => $loc,
+                'completed_on' => $date, 'is_featured' => $feat, 'is_published' => true, 'summary' => $summary, 'description' => $desc]);
+        }
+
         $p = Product::pluck('id', 'slug');
-        $o1 = $orders->place($client, [$p['une-si-longue-lettre'] => 1, $p['laventure-ambigue'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody']);
+        $o1 = $orders->place($client, [$p['ordinateur-portable-156-core-i5'] => 1, $p['onduleur-1500-va'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody']);
         $orders->changeStatus($o1, 'livree');
-        $o2 = $orders->place($client2, [$p['mathematiques-cm2'] => 2, $p['cahier-200-pages-grands-carreaux'] => 10], ['delivery_method' => 'retrait', 'customer_name' => $client2->name, 'phone' => $client2->phone]);
+        $o2 = $orders->place($client2, [$p['camera-ip-dome-4-mp'] => 4], ['delivery_method' => 'retrait', 'customer_name' => $client2->name, 'phone' => $client2->phone]);
         $orders->changeStatus($o2, 'confirmee');
-        $orders->place($client, [$p['aya-de-yopougon-tome-1'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody', 'notes' => 'Appeler avant de passer.']);
+        $orders->place($client, [$p['point-dacces-wi-fi-6-plafonnier'] => 2], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody', 'notes' => 'Appeler avant de passer.']);
+
+        QuoteRequest::create(['number' => QuoteRequest::nextNumber(), 'name' => 'Koffi Yao', 'company' => 'Hôtel Les Palmiers', 'phone' => '0707080910', 'email' => 'direction@palmiers.example', 'city' => 'Assinie',
+            'subject' => 'Installation solaire pour un hôtel de 30 chambres', 'message' => "Nous souhaitons réduire notre facture d'électricité. Coupures fréquentes. Merci de prévoir une visite.", 'status' => 'nouveau',
+            'project_id' => Project::where('sector', 'Énergie solaire')->value('id')]);
+        QuoteRequest::create(['number' => QuoteRequest::nextNumber(), 'user_id' => $client2->id, 'name' => $client2->name, 'phone' => $client2->phone, 'city' => 'Cocody',
+            'subject' => 'Devis : Kit vidéosurveillance 4 caméras', 'message' => 'Besoin de 2 kits avec installation dans deux boutiques.', 'status' => 'en_cours',
+            'product_id' => $p['kit-videosurveillance-4-cameras']]);
     }
 }

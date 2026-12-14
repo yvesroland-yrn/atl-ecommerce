@@ -8,7 +8,7 @@
         <div class="md:col-span-2"><x-cover :product="$product" size="lg" /></div>
         <div class="md:col-span-3">
             <h1 class="text-3xl font-bold leading-tight">{{ $product->title }}</h1>
-            @if($product->author)<p class="text-lg text-slate-600 mt-1">{{ $product->author }}</p>@endif
+            @if($product->brand)<p class="text-lg text-slate-600 mt-1">{{ $product->brand }}@if($product->sku) · <span class="font-mono text-base">{{ $product->sku }}</span>@endif</p>@endif
             @php([$label, $class] = $product->availability())
             <span class="badge {{ $class }} mt-4">{{ $label }}</span>
             <div class="mt-4 flex items-baseline gap-3">
@@ -26,19 +26,25 @@
                     <button class="btn-primary text-base px-6">🛒 Ajouter au panier</button>
                 </form>
             @else
-                <p class="mt-6 text-red-600 font-medium">Cet article est momentanément indisponible. Contactez-nous pour le commander.</p>
+                <p class="mt-6 text-red-600 font-medium">Cet article est momentanément indisponible. Demandez un devis : nous le commandons pour vous.</p>
             @endif
+            <a href="{{ route('quotes.create', ['produit' => $product->slug]) }}" class="btn-light mt-3">📝 Demander un devis (quantité, installation)</a>
             @if($product->description)<div class="mt-8 text-slate-700 leading-relaxed whitespace-pre-line">{{ $product->description }}</div>@endif
+            @if($product->specList())
+                <h2 class="font-semibold mt-8 mb-2">Caractéristiques</h2>
+                <table class="tbl card overflow-hidden"><tbody>
+                    @foreach($product->specList() as [$k, $v])<tr><td class="text-slate-500 w-1/3">{{ $k }}</td><td class="font-medium">{{ $v }}</td></tr>@endforeach
+                </tbody></table>
+            @endif
             <dl class="mt-8 grid grid-cols-2 gap-3 text-sm card p-4">
-                @if($product->publisher)<div><dt class="text-slate-500">Éditeur</dt><dd class="font-medium">{{ $product->publisher }}</dd></div>@endif
-                @if($product->isbn)<div><dt class="text-slate-500">ISBN</dt><dd class="font-medium">{{ $product->isbn }}</dd></div>@endif
-                @if($product->category)<div><dt class="text-slate-500">Rayon</dt><dd class="font-medium">{{ $product->category->name }}</dd></div>@endif
+                @if($product->warranty)<div><dt class="text-slate-500">Garantie</dt><dd class="font-medium">{{ $product->warranty }}</dd></div>@endif
+                @if($product->category)<div><dt class="text-slate-500">Catégorie</dt><dd class="font-medium">{{ $product->category->name }}</dd></div>@endif
                 <div><dt class="text-slate-500">Livraison</dt><dd class="font-medium">{{ fcfa(config('shop.shipping_fee')) }} ou retrait gratuit</dd></div>
             </dl>
         </div>
     </div>
     @if($related->isNotEmpty())
-        <h2 class="text-2xl font-bold mt-16 mb-5">Dans le même rayon</h2>
+        <h2 class="text-2xl font-bold mt-16 mb-5">Dans la même catégorie</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">@foreach($related as $p)<x-product-card :product="$p" />@endforeach</div>
     @endif
 </div>

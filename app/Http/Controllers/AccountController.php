@@ -29,7 +29,7 @@ class AccountController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 404);
         if (! $order->isCancellable()) {
-            return back()->with('error', 'Cette commande ne peut plus être annulée en ligne. Contactez la librairie.');
+            return back()->with('error', 'Cette commande ne peut plus être annulée en ligne. Contactez-nous.');
         }
         $orders->changeStatus($order, 'annulee');
 
