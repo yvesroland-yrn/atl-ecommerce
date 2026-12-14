@@ -10,7 +10,6 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    public function __construct(private StockService $stock) {}
 
     /**
      * Crée la commande à partir du panier : prix relus en base, stock vérifié et réservé dans une transaction.
@@ -67,9 +66,7 @@ class OrderService
                     'quantity' => $qty,
                     'line_total' => $unit * $qty,
                 ]);
-                $this->stock->move($product, 'commande', -$qty, $user, [
-                    'order_id' => $order->id, 'unit_price' => $unit, 'reason' => 'Commande '.$order->number,
-                ]);
+                $product->decrement('stock', $qty);
             }
 
             return $order;
@@ -90,10 +87,8 @@ class OrderService
 
             if ($status === 'annulee') {
                 foreach ($order->items as $item) {
-                    if ($item->product_id && ($product = Product::find($item->product_id))) {
-                        $this->stock->move($product, 'annulation', $item->quantity, $by, [
-                            'order_id' => $order->id, 'reason' => 'Annulation commande '.$order->number,
-                        ]);
+                    if ($item->product_id) {
+                        Product::whereKey($item->product_id)->increment('stock', $item->quantity);
                     }
                 }
             }

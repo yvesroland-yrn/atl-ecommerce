@@ -22,7 +22,7 @@
         </div>
     </section>
 
-    <div class="grid lg:grid-cols-5 gap-6 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
         {{-- Questions --}}
         <div class="lg:col-span-3 space-y-5">
             <div class="panel p-5 sm:p-6">
@@ -50,10 +50,10 @@
                 <div class="flex justify-between text-xs text-slate-400"><span>6 m²</span><span>150 m²</span></div>
                 <details class="mt-3 text-sm">
                     <summary class="cursor-pointer text-brand-700 font-semibold">Je ne connais pas la surface : longueur × largeur</summary>
-                    <div class="flex items-center gap-2 mt-3">
-                        <input type="number" min="1" step="0.1" x-model.number="len" class="input w-28" placeholder="Longueur" aria-label="Longueur en mètres">
+                    <div class="flex flex-wrap items-center gap-2 mt-3">
+                        <input type="number" min="1" step="0.1" x-model.number="len" class="input w-24 sm:w-28" placeholder="Longueur" aria-label="Longueur en mètres">
                         <span class="text-slate-400">×</span>
-                        <input type="number" min="1" step="0.1" x-model.number="wid" class="input w-28" placeholder="Largeur" aria-label="Largeur en mètres">
+                        <input type="number" min="1" step="0.1" x-model.number="wid" class="input w-24 sm:w-28" placeholder="Largeur" aria-label="Largeur en mètres">
                         <span class="text-slate-500">m</span>
                         <button type="button" class="btn-light" @click="if(len&&wid){area=Math.min(150,Math.max(6,Math.round(len*wid)))}">Calculer</button>
                     </div>
@@ -63,7 +63,7 @@
             <div class="panel p-5 sm:p-6">
                 <p class="eyebrow text-brand-700">Étape 3</p>
                 <h2 class="text-base font-semibold tracking-tight mt-1">La pièce reçoit-elle beaucoup de soleil ?</h2>
-                <div class="grid sm:grid-cols-3 gap-3 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
                     <template x-for="s in suns" :key="s.key">
                         <button type="button" @click="sun=s.key"
                                 :class="sun===s.key ? 'border-brand-700 bg-brand-50 ring-4 ring-brand-700/10' : 'border-slate-200 hover:border-brand-300'"

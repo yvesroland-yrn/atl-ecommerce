@@ -12,7 +12,7 @@
         <tbody>
         @forelse($quotes as $q)
             <tr class="hover:bg-slate-50">
-                <td><a href="{{ route('admin.quotes.show', $q) }}" class="font-mono text-brand-700 hover:underline">{{ $q->number }}</a></td>
+                <td><a href="{{ route('admin.quotes.show', $q) }}" class="font-mono text-brand-700 hover:underline whitespace-nowrap">{{ $q->number }}</a></td>
                 <td class="whitespace-nowrap">{{ $q->created_at->format('d/m H:i') }}</td>
                 <td>{{ $q->name }}@if($q->company)<div class="text-xs text-slate-500">{{ $q->company }}</div>@endif</td>
                 <td>{{ $q->subject }}</td>

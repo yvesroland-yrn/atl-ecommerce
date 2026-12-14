@@ -11,7 +11,7 @@
         <tbody>
         @foreach($orders as $o)
             <tr>
-                <td><a href="{{ route('account.orders.show', $o) }}" class="font-mono text-brand-700 hover:underline">{{ $o->number }}</a></td>
+                <td><a href="{{ route('account.orders.show', $o) }}" class="font-mono text-brand-700 hover:underline whitespace-nowrap">{{ $o->number }}</a></td>
                 <td>{{ $o->created_at->format('d/m/Y') }}</td><td>{{ $o->items_count }}</td><td class="font-semibold">{{ fcfa($o->total) }}</td>
                 <td><span class="badge {{ $o->statusClass() }}">{{ $o->statusLabel() }}</span></td>
             </tr>

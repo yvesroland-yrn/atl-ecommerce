@@ -125,7 +125,7 @@
     @if($projects->isNotEmpty())
     <section>
         <x-section-head title="Nos dernières réalisations" :count="$projects->count().' projets récents'" :link="route('projects.index')" link-label="Toutes les réalisations" />
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach($projects as $project)<x-project-card :project="$project" />@endforeach
         </div>
     </section>

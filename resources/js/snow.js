@@ -62,6 +62,7 @@ export function initSnow() {
 
     const render = () => {
         toggle.querySelector('[data-label]').textContent = enabled ? 'Arrêter la neige' : 'Faire neiger';
+        toggle.setAttribute('aria-label', enabled ? 'Arrêter la neige' : 'Faire neiger');
         toggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
         enabled && !document.hidden ? start() : stop();
     };

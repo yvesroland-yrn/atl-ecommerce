@@ -11,14 +11,14 @@
             <span class="badge {{ $order->statusClass() }} mt-1">{{ $order->statusLabel() }}</span>
         </div>
     </div>
-    <table class="tbl mt-4">
+    <div class="overflow-x-auto -mx-5 px-5 mt-4"><table class="tbl">
         <thead><tr><th>Article</th><th class="text-right">Prix</th><th class="text-right">Qté</th><th class="text-right">Total</th></tr></thead>
         <tbody>
         @foreach($order->items as $item)
             <tr><td>{{ $item->title }}</td><td class="text-right">{{ fcfa($item->unit_price) }}</td><td class="text-right">{{ $item->quantity }}</td><td class="text-right">{{ fcfa($item->line_total) }}</td></tr>
         @endforeach
         </tbody>
-    </table>
+    </table></div>
     <div class="ml-auto max-w-xs mt-4 text-sm space-y-1">
         <div class="flex justify-between"><span>Sous-total</span><span>{{ fcfa($order->subtotal) }}</span></div>
         <div class="flex justify-between"><span>Livraison</span><span>{{ $order->shipping_fee ? fcfa($order->shipping_fee) : 'Gratuit' }}</span></div>

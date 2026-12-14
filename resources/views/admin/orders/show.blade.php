@@ -5,7 +5,7 @@
         :warning="in_array($order->status, ['annulee', 'livree']) ? null : 'Cette commande n\'est pas terminée : ses articles seront remis en stock avant la suppression.'" />
 @endsection
 @section('content')
-<div class="grid lg:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="lg:col-span-2">@include('partials.order-detail')</div>
     <div class="space-y-4">
         <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="card p-5 space-y-3">

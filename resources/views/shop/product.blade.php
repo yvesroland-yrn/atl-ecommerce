@@ -4,16 +4,16 @@
 @section('content')
 <div class="max-w-6xl mx-auto px-4 mt-6">
     <nav class="text-sm text-slate-500 mb-6"><a href="{{ route('catalog') }}" class="hover:underline">Catalogue</a>@if($product->category) › <a href="{{ route('catalog.category', $product->category) }}" class="hover:underline">{{ $product->category->name }}</a>@endif</nav>
-    <div class="grid md:grid-cols-5 gap-10">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-10">
         <div class="md:col-span-2"><x-cover :product="$product" size="lg" /></div>
         <div class="md:col-span-3">
             <h1 class="text-3xl font-bold leading-tight">{{ $product->title }}</h1>
             @if($product->brand)<p class="text-lg text-slate-600 mt-1">{{ $product->brand }}@if($product->sku) · <span class="font-mono text-base">{{ $product->sku }}</span>@endif</p>@endif
             @php([$label, $class] = $product->availability())
             <span class="badge {{ $class }} mt-4">{{ $label }}</span>
-            <div class="mt-4 flex items-baseline gap-3">
-                <span class="text-3xl font-extrabold">{{ fcfa($product->price) }}</span>
-                @if($product->old_price && $product->old_price > $product->price)<span class="text-lg text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
+            <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="text-2xl sm:text-3xl font-bold tracking-tight whitespace-nowrap tabular-nums">{{ fcfa($product->price) }}</span>
+                @if($product->old_price && $product->old_price > $product->price)<span class="text-base sm:text-lg text-slate-400 line-through whitespace-nowrap">{{ fcfa($product->old_price) }}</span>@endif
             </div>
             <div class="mt-2">
                 @if($product->hasWholesalePrice())

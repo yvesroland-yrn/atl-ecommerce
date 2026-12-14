@@ -6,7 +6,7 @@
     </x-admin.actions>
 @endsection
 @section('content')
-<div class="grid lg:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="card overflow-hidden lg:col-span-2">
         @if($project->imageSrc())<img src="{{ $project->imageSrc() }}" alt="{{ $project->title }}" class="w-full aspect-[16/7] object-cover bg-brand-50">@endif
         <div class="p-6">

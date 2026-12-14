@@ -49,9 +49,9 @@
             </a>
             @auth
                 @if(auth()->user()->is_admin)<a href="{{ route('admin.dashboard') }}" class="btn-light hidden sm:inline-flex">Admin</a>@endif
-                <a href="{{ route('account.orders') }}" class="btn-primary px-5!" title="Mon compte">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</a>
+                <a href="{{ route('account.orders') }}" class="btn-primary px-3! sm:px-5!" title="Mon compte" aria-label="Mon compte"><svg viewBox="0 0 24 24" class="w-5 h-5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="hidden sm:inline">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span></a>
             @else
-                <a href="{{ route('login') }}" class="btn-primary px-5!">Se connecter</a>
+                <a href="{{ route('login') }}" class="btn-primary px-3! sm:px-5!" aria-label="Se connecter"><svg viewBox="0 0 24 24" class="w-5 h-5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="hidden sm:inline">Se connecter</span></a>
             @endauth
         </nav>
     </div>
@@ -133,8 +133,8 @@
     </div>
 </footer>
 <canvas id="snow" class="fixed inset-0 w-full h-full pointer-events-none z-50" aria-hidden="true" hidden></canvas>
-<button id="snow-toggle" type="button" aria-pressed="true" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-slate-200 shadow-md px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
-    <span aria-hidden="true">❄</span><span data-label>Arrêter la neige</span>
+<button id="snow-toggle" type="button" aria-pressed="true" class="fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 h-10 rounded-lg bg-white border border-slate-200 shadow-sm px-3 text-sm font-medium text-brand-700 hover:bg-brand-50" title="Neige">
+    <span aria-hidden="true">❄</span><span data-label class="hidden sm:inline">Arrêter la neige</span>
 </button>
 <button x-show="top" x-cloak x-transition @click="window.scrollTo({ top: 0, behavior: 'smooth' })" class="fixed bottom-5 right-5 z-40 w-11 h-11 grid place-items-center rounded-xl bg-amber-400 text-slate-900 shadow-lg hover:bg-amber-300" aria-label="Revenir en haut">
     <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 15 6-6 6 6"/></svg>

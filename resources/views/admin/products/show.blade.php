@@ -6,9 +6,9 @@
     </x-admin.actions>
 @endsection
 @section('content')
-<div class="grid lg:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="card p-5 lg:col-span-2">
-        <div class="grid sm:grid-cols-[200px_1fr] gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-6">
             <x-cover :product="$product" class="rounded-xl! aspect-square" />
             <div class="min-w-0">
                 <div class="flex flex-wrap gap-2">
@@ -21,10 +21,7 @@
                     <div><dt class="text-slate-500">Marque · réf.</dt><dd class="font-medium">{{ $product->brand ?? '—' }} {{ $product->sku }}</dd></div>
                     <div><dt class="text-slate-500">Prix public</dt><dd class="font-bold text-brand-700 text-base">{{ fcfa($product->price) }}@if($product->old_price) <span class="text-xs text-slate-400 line-through font-normal">{{ fcfa($product->old_price) }}</span>@endif</dd></div>
                     <div><dt class="text-slate-500">Prix de gros</dt><dd class="font-medium">{{ $product->wholesale_price ? fcfa($product->wholesale_price).' dès '.$product->wholesale_min_qty : '—' }}</dd></div>
-                    <div><dt class="text-slate-500">Prix d'achat</dt><dd class="font-medium">{{ $product->purchase_price ? fcfa($product->purchase_price) : '—' }}</dd></div>
-                    <div><dt class="text-slate-500">Marge unitaire</dt><dd class="font-medium">{{ $product->purchase_price ? fcfa($product->price - $product->purchase_price) : '—' }}</dd></div>
                     <div><dt class="text-slate-500">Garantie</dt><dd class="font-medium">{{ $product->warranty ?? '—' }}</dd></div>
-                    <div><dt class="text-slate-500">Fournisseur</dt><dd class="font-medium">@if($product->supplier)<a class="hover:text-brand-700" href="{{ route('admin.suppliers.show', $product->supplier) }}">{{ $product->supplier->name }}</a>@else — @endif</dd></div>
                 </dl>
             </div>
         </div>
@@ -40,19 +37,15 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Stock</p>
             <p class="text-4xl font-extrabold mt-1 {{ $product->stock === 0 ? 'text-red-600' : ($product->isLowStock() ? 'text-amber-600' : 'text-slate-900') }}">{{ $product->stock }}</p>
             <p class="text-xs text-slate-500">Seuil d'alerte : {{ $product->alert_threshold }}</p>
-            <div class="grid grid-cols-2 gap-2 mt-4">
-                <a href="{{ route('admin.stock.entry', ['product' => $product->id]) }}" class="btn-primary text-sm!">+ Entrée</a>
-                <a href="{{ route('admin.stock.exit', ['product' => $product->id]) }}" class="btn-light text-sm!">− Sortie</a>
-            </div>
+            <a href="{{ route('admin.products.edit', $product) }}" class="btn-light w-full mt-4 text-sm!">Modifier le stock</a>
         </div>
-        <div class="card p-5 grid grid-cols-2 gap-4 text-sm">
-            <div><p class="text-slate-500">Vendu en ligne</p><p class="text-2xl font-bold">{{ $soldOnline }}</p></div>
-            <div><p class="text-slate-500">Vendu en boutique</p><p class="text-2xl font-bold">{{ $soldShop }}</p></div>
+        <div class="card p-5 text-sm">
+            <p class="text-slate-500">Vendu en ligne</p><p class="text-2xl font-bold">{{ $soldOnline }}</p>
         </div>
     </div>
 </div>
 <div class="card mt-6 overflow-x-auto">
-    <div class="px-5 py-4 flex items-center justify-between"><h2 class="font-bold">Derniers mouvements de stock</h2><a href="{{ route('admin.stock.movements', ['product' => $product->id]) }}" class="text-sm text-brand-700 hover:underline">Tout l'historique</a></div>
-    @include('admin.stock._table')
+    <div class="px-5 py-4"><h2 class="font-bold">Dernières commandes contenant ce produit</h2></div>
+    @include('admin.orders.table', ['orders' => $orders, 'compact' => true])
 </div>
 @endsection

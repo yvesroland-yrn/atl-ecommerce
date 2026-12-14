@@ -4,12 +4,12 @@
 <div class="max-w-5xl mx-auto px-4 mt-6" x-data="{ mode: '{{ old('delivery_method', 'livraison') }}', fee: {{ $shippingFee }}, subtotal: {{ $subtotal }} }">
     <h1 class="text-3xl font-bold mb-6">Finaliser ma commande</h1>
     @error('cart')<div class="mb-4 rounded-lg bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm">{{ $message }}</div>@enderror
-    <form method="POST" action="{{ route('checkout.store') }}" class="grid lg:grid-cols-3 gap-6 items-start">
+    <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         @csrf
         <div class="lg:col-span-2 space-y-6">
             <div class="card p-5">
                 <h2 class="font-semibold mb-4">1. Mode de réception</h2>
-                <div class="grid sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="card p-4 cursor-pointer" :class="mode === 'livraison' && 'border-brand-500! ring-2 ring-brand-200'">
                         <input type="radio" name="delivery_method" value="livraison" x-model="mode" class="mr-2"> <strong>Livraison à domicile</strong>
                         <p class="text-sm text-slate-500 mt-1">{{ fcfa($shippingFee) }} · paiement à la livraison</p>

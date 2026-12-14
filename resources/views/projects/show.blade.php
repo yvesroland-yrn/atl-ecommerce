@@ -20,7 +20,7 @@
     </div>
     @if($others->isNotEmpty())
         <h2 class="text-2xl font-bold mt-14 mb-5">Autres réalisations</h2>
-        <div class="grid sm:grid-cols-3 gap-6">@foreach($others as $o)<x-project-card :project="$o" />@endforeach</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">@foreach($others as $o)<x-project-card :project="$o" />@endforeach</div>
     @endif
 </div>
 @endsection

@@ -5,7 +5,7 @@
         :warning="$orders->count() ? 'Ce client a des commandes : la suppression sera refusée pour garder l\'historique.' : null" />
 @endsection
 @section('content')
-<div class="grid lg:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="space-y-4">
         <div class="card p-5 text-sm">
             <div class="flex items-center gap-3">
@@ -46,7 +46,7 @@
                 <tbody>
                 @forelse($orders as $o)
                     <tr>
-                        <td><a href="{{ route('admin.orders.show', $o) }}" class="font-mono text-brand-700 hover:underline">{{ $o->number }}</a></td>
+                        <td><a href="{{ route('admin.orders.show', $o) }}" class="font-mono text-brand-700 hover:underline whitespace-nowrap">{{ $o->number }}</a></td>
                         <td class="text-slate-500">{{ $o->created_at->format('d/m/Y') }}</td>
                         <td>{{ $o->items_count }}</td>
                         <td class="text-right font-semibold">{{ fcfa($o->total) }}</td>
@@ -63,7 +63,7 @@
             <div class="px-5 py-4 font-bold">Demandes de devis</div>
             <table class="tbl"><tbody>
             @forelse($quotes as $q)
-                <tr><td><a href="{{ route('admin.quotes.show', $q) }}" class="font-mono text-brand-700 hover:underline">{{ $q->number }}</a></td><td>{{ $q->subject }}</td><td><span class="badge {{ $q->statusClass() }}">{{ $q->statusLabel() }}</span></td></tr>
+                <tr><td><a href="{{ route('admin.quotes.show', $q) }}" class="font-mono text-brand-700 hover:underline whitespace-nowrap">{{ $q->number }}</a></td><td>{{ $q->subject }}</td><td><span class="badge {{ $q->statusClass() }}">{{ $q->statusLabel() }}</span></td></tr>
             @empty
                 <tr><td class="text-center text-slate-500 py-6">Aucune demande.</td></tr>
             @endforelse

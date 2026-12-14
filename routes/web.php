@@ -82,20 +82,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/devis/{quote}', [Admin\QuoteController::class, 'destroy'])->name('quotes.destroy');
     Route::patch('/devis/{quote}/statut', [Admin\QuoteController::class, 'updateStatus'])->name('quotes.status');
 
-    // Gestion de stock (même stock que le site)
-    Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');
-    Route::get('/stock/mouvements', [Admin\StockController::class, 'movements'])->name('stock.movements');
-    Route::get('/stock/entree', [Admin\StockController::class, 'entry'])->name('stock.entry');
-    Route::post('/stock/entree', [Admin\StockController::class, 'storeEntry'])->name('stock.entry.store');
-    Route::get('/stock/sortie', [Admin\StockController::class, 'exit'])->name('stock.exit');
-    Route::post('/stock/sortie', [Admin\StockController::class, 'storeExit'])->name('stock.exit.store');
-    Route::get('/stock/inventaire', [Admin\StockController::class, 'inventory'])->name('stock.inventory');
-    Route::post('/stock/inventaire', [Admin\StockController::class, 'storeInventory'])->name('stock.inventory.store');
-    Route::resource('fournisseurs', Admin\SupplierController::class)->parameters(['fournisseurs' => 'supplier'])->names('suppliers');
-    Route::get('/comptoir', [Admin\SaleController::class, 'index'])->name('sales.index');
-    Route::get('/comptoir/nouvelle-vente', [Admin\SaleController::class, 'create'])->name('sales.create');
-    Route::post('/comptoir', [Admin\SaleController::class, 'store'])->name('sales.store');
-    Route::get('/comptoir/{sale}', [Admin\SaleController::class, 'show'])->name('sales.show');
-    Route::get('/comptoir/{sale}/ticket', [Admin\SaleController::class, 'receipt'])->name('sales.receipt');
-    Route::post('/comptoir/{sale}/annuler', [Admin\SaleController::class, 'cancel'])->name('sales.cancel');
 });

@@ -13,7 +13,7 @@ class Product extends Model
     protected $hidden = ['image_data'];
 
     protected $fillable = [
-        'category_id', 'supplier_id', 'purchase_price', 'alert_threshold', 'title', 'slug', 'brand', 'sku', 'description', 'specs', 'warranty',
+        'category_id', 'alert_threshold', 'title', 'slug', 'brand', 'sku', 'description', 'specs', 'warranty',
         'price', 'old_price', 'stock', 'image_url', 'image_data', 'image_mime', 'is_featured', 'is_published', 'wholesale_price', 'wholesale_min_qty',
     ];
 
@@ -27,7 +27,6 @@ class Product extends Model
             'is_published' => 'boolean',
             'wholesale_price' => 'integer',
             'wholesale_min_qty' => 'integer',
-            'purchase_price' => 'integer',
             'alert_threshold' => 'integer',
         ];
     }
@@ -35,16 +34,6 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    public function supplier(): BelongsTo
-    {
-        return $this->belongsTo(Supplier::class);
-    }
-
-    public function movements(): \Illuminate\Database\Eloquent\Relations\HasMany
-    {
-        return $this->hasMany(StockMovement::class);
     }
 
     /** Produits à réapprovisionner : stock au niveau ou sous le seuil d'alerte. */

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Catégories')
 @section('content')
-<div class="grid lg:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="card overflow-x-auto lg:col-span-2">
         <table class="tbl">
             <thead><tr><th class="w-16">Ordre</th><th>Nom</th><th class="text-right">Produits</th><th></th></tr></thead>

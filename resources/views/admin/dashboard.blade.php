@@ -9,7 +9,7 @@
     <x-stat label="Clients" :value="$stats['customers']" :hint="$stats['wholesale_pending'] ? $stats['wholesale_pending'].' grossiste(s) à valider' : null" :tone="$stats['wholesale_pending'] ? 'red' : 'slate'" />
     <x-stat label="Produits en rupture" :value="$stats['out_of_stock']" :tone="$stats['out_of_stock'] ? 'red' : 'slate'" />
 </div>
-<div class="grid lg:grid-cols-3 gap-6 mt-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
     <div class="card overflow-x-auto lg:col-span-2">
         <div class="flex justify-between p-5 pb-3"><h2 class="font-semibold">Dernières commandes</h2><a href="{{ route('admin.orders.index') }}" class="text-sm text-brand-700 hover:underline">Toutes</a></div>
         @include('admin.orders.table', ['orders' => $latestOrders, 'compact' => true])

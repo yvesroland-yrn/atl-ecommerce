@@ -223,30 +223,16 @@ class ShopTest extends TestCase
         $this->post('/devis', ['name' => 'A', 'phone' => 'abc', 'subject' => 's', 'message' => 'm'])->assertSessionHasErrors('phone');
     }
 
-    public function test_orders_counter_sales_and_entries_share_one_traced_stock(): void
+    public function test_orders_move_stock_and_admin_stock_section_is_gone(): void
     {
-        $admin = $this->admin();
         $product = $this->product(10, 20000);
-        $stock = app(\App\Services\StockService::class);
-
-        app(\App\Services\OrderService::class)->place($this->customer(), [$product->id => 3], ['delivery_method' => 'retrait', 'customer_name' => 'Y', 'phone' => '0700000000']);
+        $order = app(\App\Services\OrderService::class)->place($this->customer(), [$product->id => 3], ['delivery_method' => 'retrait', 'customer_name' => 'Y', 'phone' => '0700000000']);
         $this->assertSame(7, $product->fresh()->stock);
+        app(\App\Services\OrderService::class)->changeStatus($order, 'annulee');
+        $this->assertSame(10, $product->fresh()->stock);
 
-        $this->actingAs($admin)->post('/admin/comptoir', ['items' => [['product_id' => $product->id, 'quantity' => 2]], 'payment_method' => 'especes', 'amount_paid' => 50000])->assertRedirect();
-        $this->assertSame(5, $product->fresh()->stock);
-
-        $this->actingAs($admin)->post('/admin/stock/entree', ['product_id' => $product->id, 'quantity' => 10, 'unit_price' => 15000])->assertRedirect();
-        $this->assertSame(15, $product->fresh()->stock);
-        $this->assertSame(15000, $product->fresh()->purchase_price);
-
-        $this->actingAs($admin)->post('/admin/stock/inventaire', ['counts' => [$product->id => 14]])->assertRedirect();
-        $this->assertSame(14, $product->fresh()->stock);
-
-        $this->assertSame(['commande', 'vente', 'entree', 'ajustement'], \App\Models\StockMovement::where('product_id', $product->id)->orderBy('id')->pluck('type')->all());
-
-        foreach (['/admin/stock', '/admin/stock/mouvements', '/admin/stock/entree', '/admin/stock/sortie', '/admin/stock/inventaire', '/admin/comptoir', '/admin/comptoir/nouvelle-vente', '/admin/fournisseurs', '/admin/fournisseurs/create'] as $url) {
-            $this->actingAs($admin)->get($url)->assertOk();
-        }
-        $this->actingAs($this->customer())->get('/admin/stock')->assertForbidden();
+        $admin = $this->admin();
+        $this->actingAs($admin)->get('/admin/stock')->assertNotFound();
+        $this->actingAs($admin)->get('/admin/produits/'.$product->slug)->assertOk()->assertSee($product->title);
     }
 }

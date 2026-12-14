@@ -10,7 +10,7 @@
         @foreach($sectors as $s)<a href="{{ route('projects.index', ['secteur' => $s]) }}" class="badge px-3! py-1! {{ request('secteur') === $s ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300' }}">{{ $s }}</a>@endforeach
     </div>
     @endif
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($projects as $project)<x-project-card :project="$project" />@empty<p class="text-slate-500">Aucune réalisation publiée pour le moment.</p>@endforelse
     </div>
     <div class="mt-8">{{ $projects->links() }}</div>
