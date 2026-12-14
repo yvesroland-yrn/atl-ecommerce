@@ -66,7 +66,7 @@ class ShopTest extends TestCase
         $product = $this->product(5, 3000);
         $user = $this->customer();
         $this->actingAs($user)->post(route('cart.add', $product));
-        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait'])->assertRedirect();
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '0700000000', 'delivery_method' => 'retrait'])->assertRedirect();
         $this->assertSame(3000, Order::first()->total);
     }
 
@@ -75,7 +75,7 @@ class ShopTest extends TestCase
         $product = $this->product();
         $user = $this->customer();
         $this->actingAs($user)->post(route('cart.add', $product));
-        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'livraison'])
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '0700000000', 'delivery_method' => 'livraison'])
             ->assertSessionHasErrors(['address', 'city']);
     }
 
@@ -97,7 +97,7 @@ class ShopTest extends TestCase
         $owner = $this->customer();
         $other = $this->customer();
         $this->actingAs($owner)->post(route('cart.add', $product));
-        $this->actingAs($owner)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait']);
+        $this->actingAs($owner)->post('/commande', ['customer_name' => 'X', 'phone' => '0700000000', 'delivery_method' => 'retrait']);
         $order = Order::first();
 
         $this->actingAs($other)->get(route('account.orders.show', $order))->assertNotFound();
@@ -108,7 +108,7 @@ class ShopTest extends TestCase
         $product = $this->product(5);
         $user = $this->customer();
         $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 2]);
-        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '01', 'delivery_method' => 'retrait']);
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '0700000000', 'delivery_method' => 'retrait']);
         $order = Order::first();
         $admin = $this->admin();
 
@@ -184,7 +184,7 @@ class ShopTest extends TestCase
 
     public function test_wholesale_registration_needs_admin_validation(): void
     {
-        $this->post('/inscription', ['name' => 'Revendeur', 'email' => 'rev@example.com', 'phone' => '0700', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+        $this->post('/inscription', ['name' => 'Revendeur', 'email' => 'rev@example.com', 'phone' => '0700000000', 'password' => 'secret123', 'password_confirmation' => 'secret123',
             'account_type' => 'grossiste', 'company' => 'Rev SARL'])->assertRedirect();
         $user = User::where('email', 'rev@example.com')->first();
         $this->assertTrue($user->isPendingWholesaler());
@@ -204,5 +204,49 @@ class ShopTest extends TestCase
             ->assertSee('Quel climatiseur')
             ->assertSee('Climatiseur split 1 CV')->assertSee('u0022btu\u0022:9000', false);
         $this->get('/devis?sujet=Climatisation&besoin=Salon+de+30+m2')->assertOk()->assertSee('Salon de 30 m2');
+    }
+
+    public function test_phone_is_required_and_validated_then_normalized(): void
+    {
+        $user = $this->customer();
+        $product = $this->product(5, 10000);
+        $this->actingAs($user)->post('/panier/'.$product->slug, ['quantity' => 1]);
+
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'delivery_method' => 'retrait'])->assertSessionHasErrors('phone');
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '12345', 'delivery_method' => 'retrait'])->assertSessionHasErrors('phone');
+        $this->actingAs($user)->post('/commande', ['customer_name' => 'X', 'phone' => '07 08 09 10 11', 'delivery_method' => 'retrait'])->assertRedirect();
+
+        $order = \App\Models\Order::latest('id')->first();
+        $this->assertSame('+225 07 08 09 10 11', $order->phone);
+        $this->assertSame('https://wa.me/2250708091011', $order->phoneWhatsapp());
+        $this->assertTrue(\App\Support\Phone::isValid('+33 6 12 34 56 78'));
+        $this->post('/devis', ['name' => 'A', 'phone' => 'abc', 'subject' => 's', 'message' => 'm'])->assertSessionHasErrors('phone');
+    }
+
+    public function test_orders_counter_sales_and_entries_share_one_traced_stock(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product(10, 20000);
+        $stock = app(\App\Services\StockService::class);
+
+        app(\App\Services\OrderService::class)->place($this->customer(), [$product->id => 3], ['delivery_method' => 'retrait', 'customer_name' => 'Y', 'phone' => '0700000000']);
+        $this->assertSame(7, $product->fresh()->stock);
+
+        $this->actingAs($admin)->post('/admin/comptoir', ['items' => [['product_id' => $product->id, 'quantity' => 2]], 'payment_method' => 'especes', 'amount_paid' => 50000])->assertRedirect();
+        $this->assertSame(5, $product->fresh()->stock);
+
+        $this->actingAs($admin)->post('/admin/stock/entree', ['product_id' => $product->id, 'quantity' => 10, 'unit_price' => 15000])->assertRedirect();
+        $this->assertSame(15, $product->fresh()->stock);
+        $this->assertSame(15000, $product->fresh()->purchase_price);
+
+        $this->actingAs($admin)->post('/admin/stock/inventaire', ['counts' => [$product->id => 14]])->assertRedirect();
+        $this->assertSame(14, $product->fresh()->stock);
+
+        $this->assertSame(['commande', 'vente', 'entree', 'ajustement'], \App\Models\StockMovement::where('product_id', $product->id)->orderBy('id')->pluck('type')->all());
+
+        foreach (['/admin/stock', '/admin/stock/mouvements', '/admin/stock/entree', '/admin/stock/sortie', '/admin/stock/inventaire', '/admin/comptoir', '/admin/comptoir/nouvelle-vente', '/admin/fournisseurs', '/admin/fournisseurs/create'] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+        $this->actingAs($this->customer())->get('/admin/stock')->assertForbidden();
     }
 }

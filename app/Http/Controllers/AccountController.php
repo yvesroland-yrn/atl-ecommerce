@@ -31,7 +31,7 @@ class AccountController extends Controller
         if (! $order->isCancellable()) {
             return back()->with('error', 'Cette commande ne peut plus être annulée en ligne. Contactez-nous.');
         }
-        $orders->changeStatus($order, 'annulee');
+        $orders->changeStatus($order, 'annulee', $request->user());
 
         return back()->with('success', 'Votre commande a été annulée.');
     }
@@ -47,7 +47,7 @@ class AccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40', new \App\Rules\PhoneNumber],
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ]);
         if (empty($data['password'])) {

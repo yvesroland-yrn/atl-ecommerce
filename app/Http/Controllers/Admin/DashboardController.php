@@ -23,7 +23,7 @@ class DashboardController extends Controller
             'new_quotes' => QuoteRequest::where('status', 'nouveau')->count(),
         ];
         $latestOrders = Order::with('user')->latest()->limit(8)->get();
-        $lowStock = Product::where('stock', '<=', Product::LOW_STOCK)->orderBy('stock')->limit(8)->get();
+        $lowStock = Product::lowStock()->orderBy('stock')->limit(8)->get();
 
         $latestQuotes = QuoteRequest::latest()->limit(5)->get();
 

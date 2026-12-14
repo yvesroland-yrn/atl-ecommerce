@@ -20,8 +20,8 @@
         <div class="card p-5 text-sm space-y-2">
             <h2 class="font-semibold">Client</h2>
             <p>{{ $order->user->name }}<br><span class="text-slate-500">{{ $order->user->email }}</span></p>
-            <a class="btn-light w-full" href="tel:{{ preg_replace('/\s+/', '', $order->phone) }}">📞 Appeler {{ $order->phone }}</a>
-            <a class="btn-light w-full" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D+/', '', $order->phone) }}?text={{ urlencode('Bonjour, c\'est '.config('shop.name').' au sujet de votre commande '.$order->number.'.') }}">💬 WhatsApp</a>
+            <a class="btn-light w-full" href="tel:{{ $order->phoneTel() }}">📞 Appeler {{ $order->phone }}</a>
+            <a class="btn-light w-full" target="_blank" rel="noopener" href="{{ $order->phoneWhatsapp('Bonjour, c\'est '.config('shop.name').' au sujet de votre commande '.$order->number.'.') }}">💬 WhatsApp</a>
         </div>
     </div>
 </div>

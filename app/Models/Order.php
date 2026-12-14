@@ -60,4 +60,22 @@ class Order extends Model
     {
         return 'number';
     }
+
+    /** Téléphone toujours enregistré au même format (+225 07 00 00 00 00). */
+    protected function phone(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            set: fn (?string $value) => $value === null || trim($value) === '' ? null : \App\Support\Phone::format($value),
+        );
+    }
+
+    public function phoneTel(): string
+    {
+        return \App\Support\Phone::tel($this->phone);
+    }
+
+    public function phoneWhatsapp(?string $text = null): string
+    {
+        return \App\Support\Phone::whatsapp($this->phone, $text);
+    }
 }

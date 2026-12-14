@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
+    public function __construct(private StockService $stock) {}
+
     /**
      * Crée la commande à partir du panier : prix relus en base, stock vérifié et réservé dans une transaction.
      *
@@ -65,7 +67,9 @@ class OrderService
                     'quantity' => $qty,
                     'line_total' => $unit * $qty,
                 ]);
-                $product->decrement('stock', $qty);
+                $this->stock->move($product, 'commande', -$qty, $user, [
+                    'order_id' => $order->id, 'unit_price' => $unit, 'reason' => 'Commande '.$order->number,
+                ]);
             }
 
             return $order;
@@ -73,9 +77,9 @@ class OrderService
     }
 
     /** Change le statut ; une annulation remet les articles en stock (une seule fois). */
-    public function changeStatus(Order $order, string $status): Order
+    public function changeStatus(Order $order, string $status, ?User $by = null): Order
     {
-        return DB::transaction(function () use ($order, $status) {
+        return DB::transaction(function () use ($order, $status, $by) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($order->status === $status) {
                 return $order;
@@ -86,8 +90,10 @@ class OrderService
 
             if ($status === 'annulee') {
                 foreach ($order->items as $item) {
-                    if ($item->product_id) {
-                        Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                    if ($item->product_id && ($product = Product::find($item->product_id))) {
+                        $this->stock->move($product, 'annulation', $item->quantity, $by, [
+                            'order_id' => $order->id, 'reason' => 'Annulation commande '.$order->number,
+                        ]);
                     }
                 }
             }

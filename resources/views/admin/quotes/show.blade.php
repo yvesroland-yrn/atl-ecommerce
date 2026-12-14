@@ -21,8 +21,8 @@
             <p>{{ $quote->name }}@if($quote->company) · {{ $quote->company }}@endif</p>
             @if($quote->city)<p class="text-slate-500">{{ $quote->city }}</p>@endif
             @if($quote->email)<p><a class="text-brand-700" href="mailto:{{ $quote->email }}">{{ $quote->email }}</a></p>@endif
-            <a class="btn-light w-full mt-2" href="tel:{{ preg_replace('/\s+/', '', $quote->phone) }}">📞 {{ $quote->phone }}</a>
-            <a class="btn-light w-full" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D+/', '', $quote->phone) }}">💬 WhatsApp</a>
+            <a class="btn-light w-full mt-2" href="tel:{{ $quote->phoneTel() }}">📞 {{ $quote->phone }}</a>
+            <a class="btn-light w-full" target="_blank" rel="noopener" href="{{ $quote->phoneWhatsapp() }}">💬 WhatsApp</a>
         </div>
     </div>
 </div>

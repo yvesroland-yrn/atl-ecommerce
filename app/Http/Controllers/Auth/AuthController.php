@@ -40,7 +40,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users'],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'max:40', new \App\Rules\PhoneNumber],
             'password' => ['required', 'confirmed', PasswordRule::min(8)],
             'account_type' => ['nullable', 'in:particulier,grossiste'],
             'company' => ['nullable', 'required_if:account_type,grossiste', 'string', 'max:150'],

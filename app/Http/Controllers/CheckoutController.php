@@ -30,7 +30,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'max:40', new \App\Rules\PhoneNumber],
             'delivery_method' => ['required', Rule::in(array_keys(Order::DELIVERY))],
             'address' => ['required_if:delivery_method,livraison', 'nullable', 'string', 'max:255'],
             'city' => ['required_if:delivery_method,livraison', 'nullable', 'string', 'max:100'],
@@ -41,6 +41,9 @@ class CheckoutController extends Controller
         ]);
 
         $order = $orders->place($request->user(), $cart->raw(), $data);
+        if (! $request->user()->phone) {
+            $request->user()->update(['phone' => $data['phone']]);   // retenu pour les prochaines commandes
+        }
         $cart->clear();
 
         return redirect()->route('account.orders.show', $order)

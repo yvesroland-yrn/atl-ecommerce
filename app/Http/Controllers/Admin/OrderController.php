@@ -30,7 +30,7 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order, OrderService $orders)
     {
         $data = $request->validate(['status' => ['required', Rule::in(array_keys(Order::STATUSES))]]);
-        $orders->changeStatus($order, $data['status']);
+        $orders->changeStatus($order, $data['status'], $request->user());
 
         return back()->with('success', 'Statut mis à jour : '.Order::STATUSES[$data['status']][0].'.');
     }

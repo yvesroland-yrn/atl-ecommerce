@@ -33,7 +33,7 @@ class QuoteController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'company' => ['nullable', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'max:40', new \App\Rules\PhoneNumber],
             'email' => ['nullable', 'email', 'max:150'],
             'city' => ['nullable', 'string', 'max:100'],
             'subject' => ['required', 'string', 'max:200'],

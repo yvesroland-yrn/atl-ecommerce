@@ -5,7 +5,14 @@
         <tr class="hover:bg-slate-50">
             <td><a href="{{ route('admin.orders.show', $o) }}" class="font-mono text-brand-700 hover:underline">{{ $o->number }}</a>@if($o->is_wholesale) <span class="badge bg-indigo-100 text-indigo-700">Grossiste</span>@endif</td>
             <td class="whitespace-nowrap">{{ $o->created_at->format('d/m H:i') }}</td>
-            <td>{{ $o->customer_name }}<div class="text-xs text-slate-500">{{ $o->phone }}</div></td>
+            <td>{{ $o->customer_name }}
+                @if($o->phone)
+                <div class="flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
+                    <a href="tel:{{ $o->phoneTel() }}" class="text-xs font-semibold text-slate-800 hover:text-brand-700" title="Appeler">📞 {{ $o->phone }}</a>
+                    <a href="{{ $o->phoneWhatsapp('Bonjour, c\'est '.config('shop.name').' au sujet de votre commande '.$o->number.'.') }}" target="_blank" rel="noopener" class="text-xs rounded-full bg-emerald-100 text-emerald-700 px-1.5 hover:bg-emerald-200" title="WhatsApp">WhatsApp</a>
+                </div>
+                @endif
+            </td>
             <td>{{ $o->delivery_method === 'livraison' ? '🚚 '.$o->city : '🏪 Retrait' }}</td>
             <td class="text-right font-semibold">{{ fcfa($o->total) }}</td>
             <td><span class="badge {{ $o->statusClass() }}">{{ $o->statusLabel() }}</span></td>

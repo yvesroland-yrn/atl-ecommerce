@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Supplier;
+use App\Services\StockService;
 use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,29 +24,36 @@ class ProductController extends Controller
 
     public function create()
     {
-        return view('admin.products.form', ['product' => new Product(['is_published' => true]), 'categories' => Category::orderBy('position')->get()]);
+        return view('admin.products.form', ['product' => new Product(['is_published' => true, 'alert_threshold' => 3]), 'categories' => Category::orderBy('position')->get(), 'suppliers' => Supplier::orderBy('name')->get()]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, StockService $stock)
     {
         $data = $this->withImage($request, $this->validated($request));
-        Product::create($data + ['slug' => $this->uniqueSlug($data['title'])]);
+        $initial = $data['stock'];
+        $product = Product::create(['stock' => 0] + $data + ['slug' => $this->uniqueSlug($data['title'])]);
+        if ($initial > 0) {
+            $stock->entry($product, $initial, $request->user(), ['supplier_id' => $product->supplier_id, 'reason' => 'Stock initial']);
+        }
 
         return redirect()->route('admin.products.index')->with('success', 'Produit créé.');
     }
 
     public function edit(Product $product)
     {
-        return view('admin.products.form', ['product' => $product, 'categories' => Category::orderBy('position')->get()]);
+        return view('admin.products.form', ['product' => $product, 'categories' => Category::orderBy('position')->get(), 'suppliers' => Supplier::orderBy('name')->get()]);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(Request $request, Product $product, StockService $stock)
     {
         $data = $this->withImage($request, $this->validated($request));
+        $counted = $data['stock'];
+        unset($data['stock']);
         if ($data['title'] !== $product->title) {
             $data['slug'] = $this->uniqueSlug($data['title'], $product->id);
         }
         $product->update($data);
+        $stock->adjust($product, $counted, $request->user(), 'Correction depuis la fiche produit');
 
         return redirect()->route('admin.products.index')->with('success', 'Produit modifié.');
     }
@@ -71,9 +80,14 @@ class ProductController extends Controller
             'wholesale_price' => ['nullable', 'integer', 'min:0', 'lt:price'],
             'wholesale_min_qty' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'stock' => ['required', 'integer', 'min:0'],
+            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'purchase_price' => ['nullable', 'integer', 'min:0'],
+            'alert_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'image_url' => ['nullable', 'url', 'max:500'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
+        $data['purchase_price'] = (int) ($data['purchase_price'] ?? 0);
+        $data['alert_threshold'] = (int) ($data['alert_threshold'] ?? 3);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_published'] = $request->boolean('is_published');
 

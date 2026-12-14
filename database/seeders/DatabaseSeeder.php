@@ -7,7 +7,10 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\QuoteRequest;
 use App\Models\User;
+use App\Models\StockMovement;
+use App\Models\Supplier;
 use App\Services\OrderService;
+use App\Services\StockService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -16,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class DatabaseSeeder extends Seeder
 {
-    public function run(OrderService $orders): void
+    public function run(OrderService $orders, StockService $stockService): void
     {
         $admin = User::create(['name' => 'Gérant ATL', 'email' => 'admin@atl.test', 'phone' => '0700000000', 'password' => 'password']);
         $admin->forceFill(['is_admin' => true])->save();
@@ -120,12 +123,38 @@ class DatabaseSeeder extends Seeder
             $product->update(['wholesale_price' => (int) (round($product->price * 0.88 / 500) * 500), 'wholesale_min_qty' => $min]);
         }
 
+        // Gestion de stock : fournisseurs (fictifs, démo), prix d'achat, seuils, et stock initial tracé comme une livraison.
+        $sup = [
+            'asie' => Supplier::create(['name' => 'Asia Import Électronique (démo)', 'contact_name' => 'Service export', 'phone' => '+86 20 0000 0000', 'country' => 'Chine']),
+            'solaire' => Supplier::create(['name' => 'Solaire Distribution CI (démo)', 'contact_name' => 'Kouassi A.', 'phone' => '0709090909', 'country' => 'Côte d\'Ivoire', 'address' => 'Zone 4, Abidjan']),
+            'it' => Supplier::create(['name' => 'Informatique & Sécurité Pro (démo)', 'contact_name' => 'Diallo S.', 'phone' => '0505050505', 'country' => 'Côte d\'Ivoire', 'address' => 'Plateau, Abidjan']),
+        ];
+        $bySector = ['Énergie solaire' => 'solaire', 'Informatique' => 'it', 'Sécurité & réseau' => 'it'];
+        foreach (Product::with('category')->get() as $product) {
+            $initial = $product->stock;
+            $supplier = $sup[$bySector[$product->category?->name] ?? 'asie'];
+            $product->update([
+                'stock' => 0, 'supplier_id' => $supplier->id,
+                'purchase_price' => (int) (round($product->price * 0.72 / 500) * 500),
+                'alert_threshold' => $product->price >= 300000 ? 3 : 5,
+            ]);
+            if ($initial > 0) {
+                $stockService->entry($product, $initial, $admin, ['supplier_id' => $supplier->id, 'unit_price' => $product->purchase_price, 'reason' => 'Stock initial (bon BL-'.str_pad((string) $product->id, 4, '0', STR_PAD_LEFT).')']);
+            }
+        }
+        StockMovement::query()->update(['created_at' => now()->subDays(3)]);
+
         $p = Product::pluck('id', 'slug');
         $o1 = $orders->place($client, [$p['climatiseur-split-15-cv-inverter'] => 2, $p['ventilateur-sur-pied-16'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody']);
         $orders->changeStatus($o1, 'livree');
         $o2 = $orders->place($client2, [$p['televiseur-led-43-full-hd'] => 1], ['delivery_method' => 'retrait', 'customer_name' => $client2->name, 'phone' => $client2->phone]);
         $orders->changeStatus($o2, 'confirmee');
         $orders->place($client, [$p['refrigerateur-americain-500-l'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody', 'notes' => 'Appeler avant de passer.']);
+
+        // Ventes au comptoir (boutique) et une casse : même stock que le site.
+        $stockService->sell([['product_id' => $p['ventilateur-sur-pied-16'], 'quantity' => 2], ['product_id' => $p['onduleur-1500-va'], 'quantity' => 1]], $admin, ['payment_method' => 'especes', 'amount_paid' => 150000, 'customer_name' => 'Client comptoir']);
+        $stockService->sell([['product_id' => $p['climatiseur-split-1-cv'], 'quantity' => 1]], $admin, ['payment_method' => 'mobile_money']);
+        $stockService->exit(Product::find($p['camera-ip-dome-4-mp']), 1, $admin, 'Casse – carton abîmé à la livraison');
 
         QuoteRequest::create(['number' => QuoteRequest::nextNumber(), 'name' => 'Koffi Yao', 'company' => 'Hôtel Les Palmiers', 'phone' => '0707080910', 'email' => 'direction@palmiers.example', 'city' => 'Assinie',
             'subject' => 'Climatisation de 30 chambres d\'hôtel', 'message' => "Nous souhaitons équiper 30 chambres de climatiseurs Inverter, avec installation. Merci de prévoir une visite.", 'status' => 'nouveau',

@@ -14,7 +14,7 @@
         <div class="hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <div><label class="label">Nom complet *</label><input class="input" name="name" value="{{ old('name', $user?->name) }}" required></div>
         <div><label class="label">Entreprise</label><input class="input" name="company" value="{{ old('company') }}"></div>
-        <div><label class="label">Téléphone *</label><input class="input" name="phone" value="{{ old('phone', $user?->phone) }}" required></div>
+        <div><label class="label">Téléphone (obligatoire) *</label><input class="input" type="tel" inputmode="tel" autocomplete="tel" name="phone" value="{{ old('phone', $user?->phone) }}" required minlength="8" placeholder="07 00 00 00 00"><p class="text-xs text-slate-500 mt-1">Nous vous appelons ou écrivons sur WhatsApp pour confirmer. Autre pays : +indicatif.</p>@error('phone')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror</div>
         <div><label class="label">E-mail</label><input class="input" type="email" name="email" value="{{ old('email', $user?->email) }}"></div>
         <div><label class="label">Ville / commune</label><input class="input" name="city" value="{{ old('city') }}"></div>
         <div><label class="label">Objet *</label><input class="input" name="subject" value="{{ old('subject', $subject) }}" required placeholder="ex. Équipement de 3 bureaux"></div>

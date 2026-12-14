@@ -10,7 +10,9 @@
     $pending = \App\Models\Order::where('status', 'en_attente')->count();
     $newQuotes = \App\Models\QuoteRequest::where('status', 'nouveau')->count();
     $wholesalePending = \App\Models\User::where('account_type', 'grossiste')->where('wholesale_status', 'en_attente')->count();
+    $stockAlerts = \App\Models\Product::lowStock()->count();
     $menu = [
+        [null, 'Boutique en ligne'],
         ['admin.dashboard', 'Tableau de bord', 'admin.dashboard', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>', 0],
         ['admin.orders.index', 'Commandes', 'admin.orders.*', '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>', $pending],
         ['admin.quotes.index', 'Devis', 'admin.quotes.*', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>', $newQuotes],
@@ -18,6 +20,12 @@
         ['admin.categories.index', 'Catégories', 'admin.categories.*', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 0],
         ['admin.projects.index', 'Réalisations', 'admin.projects.*', '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>', 0],
         ['admin.customers.index', 'Clients & grossistes', 'admin.customers.*', '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-5.9"/>', $wholesalePending],
+        [null, 'Gestion de stock'],
+        ['admin.stock.index', 'Stock & alertes', 'admin.stock.index', '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M12 12v9M3 8l9 4 9-4"/><path d="M7.5 5.5 16.5 10"/>', $stockAlerts],
+        ['admin.stock.movements', 'Mouvements', 'admin.stock.movements|admin.stock.entry*|admin.stock.exit*', '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>', 0],
+        ['admin.stock.inventory', 'Inventaire', 'admin.stock.inventory*', '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>', 0],
+        ['admin.sales.index', 'Vente au comptoir', 'admin.sales.*', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h4M7 12h2"/>', 0],
+        ['admin.suppliers.index', 'Fournisseurs', 'admin.suppliers.*', '<path d="M1 7h13v10H1zM14 10h4l3 3v4h-7z"/><circle cx="5.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/>', 0],
     ];
 @endphp
 
@@ -27,10 +35,15 @@
         <x-logo tone="white" class="h-11 w-auto" />
         <span class="mt-2 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Administration</span>
     </a>
-    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
-        @foreach($menu as [$route, $label, $pattern, $icon, $count])
-            @php($active = request()->routeIs($pattern))
-            <a href="{{ route($route) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ $active ? 'bg-white text-brand-800 font-semibold shadow' : 'hover:bg-white/10 hover:text-white' }}">
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5 text-sm">
+        @foreach($menu as $item)
+            @if($item[0] === null)
+                <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 first:pt-0">{{ $item[1] }}</p>
+                @continue
+            @endif
+            @php([$route, $label, $pattern, $icon, $count] = $item)
+            @php($active = request()->routeIs(...explode('|', $pattern)))
+            <a href="{{ route($route) }}" class="flex items-center gap-3 rounded-xl px-3 py-2 transition {{ $active ? 'bg-white text-brand-800 font-semibold shadow' : 'hover:bg-white/10 hover:text-white' }}">
                 <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
                 <span class="flex-1">{{ $label }}</span>
                 @if($count)<span class="min-w-6 h-6 px-1.5 grid place-items-center rounded-full bg-amber-400 text-slate-900 text-xs font-bold">{{ $count }}</span>@endif

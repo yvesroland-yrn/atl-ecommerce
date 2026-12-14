@@ -23,7 +23,7 @@
             <div class="card p-5 grid sm:grid-cols-2 gap-4">
                 <h2 class="font-semibold sm:col-span-2">2. Vos coordonnées</h2>
                 <div><label class="label">Nom complet *</label><input class="input" name="customer_name" value="{{ old('customer_name', $user->name) }}" required></div>
-                <div><label class="label">Téléphone *</label><input class="input" name="phone" value="{{ old('phone', $user->phone) }}" required placeholder="07 00 00 00 00"></div>
+                <div><label class="label">Téléphone (obligatoire) *</label><input class="input" type="tel" inputmode="tel" autocomplete="tel" name="phone" value="{{ old('phone', $user->phone) }}" required minlength="8" placeholder="07 00 00 00 00"><p class="text-xs text-slate-500 mt-1">Nous vous appelons ou écrivons sur WhatsApp pour confirmer. Autre pays : +indicatif.</p>@error('phone')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror</div>
                 <template x-if="mode === 'livraison'">
                     <div class="sm:col-span-2 grid sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2"><label class="label">Adresse de livraison *</label><input class="input" name="address" value="{{ old('address', $lastOrder?->address) }}" placeholder="Quartier, rue, repère"></div>
