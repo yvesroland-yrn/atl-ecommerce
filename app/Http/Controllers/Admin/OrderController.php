@@ -14,7 +14,8 @@ class OrderController extends Controller
     {
         $orders = Order::with('user')->withCount('items')
             ->when($request->status, fn ($q, $s) => $q->where('status', $s))
-            ->when($request->q, fn ($q, $t) => $q->where(fn ($w) => $w->where('number', 'like', "%{$t}%")->orWhere('customer_name', 'like', "%{$t}%")->orWhere('phone', 'like', "%{$t}%")))
+            ->when($request->q, fn ($q, $t) => $q->where(fn ($w) => $w->where('number', 'like', "%{$t}%")->orWhere('customer_name', 'like', "%{$t}%")->orWhere('phone', 'like', "%{$t}%")
+                ->when(\App\Support\Phone::digits($t), fn ($x, $d) => $x->orWhere('phone', \App\Support\Phone::format($t)))))
             ->latest()->paginate(20)->withQueryString();
 
         return view('admin.orders.index', compact('orders'));
