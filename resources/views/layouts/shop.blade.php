@@ -15,10 +15,7 @@
         <button class="md:hidden icon-btn" @click="menu = !menu" aria-label="Menu">
             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
-            <span class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-black grid place-items-center text-lg">A</span>
-            <span class="leading-tight"><span class="block font-extrabold text-lg text-brand-800">{{ config('shop.name') }}</span><span class="hidden sm:block text-[11px] text-slate-500">{{ config('shop.tagline') }}</span></span>
-        </a>
+        <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ config('shop.name') }} : accueil"><x-logo class="h-10 sm:h-11 w-auto" /></a>
         <div class="flex-1 hidden md:flex items-center max-w-3xl mx-auto rounded-full border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-brand-300">
             <div class="relative" @click.outside="cats = false">
                 <button type="button" @click="cats = !cats" class="flex items-center gap-2 pl-4 pr-3 py-2.5 text-sm font-semibold text-slate-800 whitespace-nowrap">
@@ -38,7 +35,7 @@
             <form action="{{ route('catalog') }}" class="flex-1 flex items-center">
                 <svg viewBox="0 0 24 24" class="w-4 h-4 ml-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input name="q" value="{{ request('q') }}" class="flex-1 bg-transparent px-2 py-2.5 text-sm focus:outline-none" placeholder="Rechercher un produit, une marque, une référence…" aria-label="Rechercher">
-                <button class="mr-1.5 w-8 h-8 grid place-items-center rounded-full bg-slate-200/70 text-slate-600 hover:bg-brand-600 hover:text-white transition" aria-label="Lancer la recherche">→</button>
+                <button class="mr-1.5 w-8 h-8 grid place-items-center rounded-full bg-slate-200/70 text-slate-600 hover:bg-brand-800 hover:text-white transition" aria-label="Lancer la recherche">→</button>
             </form>
         </div>
         <nav class="flex items-center gap-2 ml-auto text-sm">
@@ -79,10 +76,7 @@
 <footer class="bg-brand-950 text-slate-300 mt-16">
     <div class="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
         <div>
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <span class="w-10 h-10 rounded-2xl bg-white text-brand-800 font-black grid place-items-center text-lg">A</span>
-                <span class="font-extrabold text-white text-lg">{{ config('shop.name') }}</span>
-            </a>
+            <a href="{{ route('home') }}" aria-label="{{ config('shop.name') }} : accueil"><x-logo tone="white" class="h-12 w-auto" /></a>
             <p class="mt-4 text-slate-400">Vente de matériel et réalisation de projets clés en main : étude, fourniture, installation et suivi.</p>
             @if(config('shop.whatsapp'))
             <a href="https://wa.me/{{ config('shop.whatsapp') }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 px-4 py-2 text-white">

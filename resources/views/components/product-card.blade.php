@@ -15,7 +15,7 @@
         </div>
         @if($product->inStock())
             <form method="POST" action="{{ route('cart.add', $product) }}">@csrf
-                <button class="w-10 h-10 grid place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700 transition" title="Ajouter au panier" aria-label="Ajouter au panier">
+                <button class="w-10 h-10 grid place-items-center rounded-full bg-brand-700 text-white hover:bg-brand-800 transition" title="Ajouter au panier" aria-label="Ajouter au panier">
                     <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2M12 9.5v4M10 11.5h4"/></svg>
                 </button>
             </form>

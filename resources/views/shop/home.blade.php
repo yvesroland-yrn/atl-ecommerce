@@ -2,9 +2,9 @@
 @section('content')
 @php
     $slides = [
-        ['eyebrow' => 'Énergie solaire', 'title' => 'Passez au solaire', 'accent' => 'avec ATL', 'text' => 'Kits, panneaux, onduleurs et batteries : étude, fourniture et installation clés en main.', 'cta' => 'Demander une étude', 'url' => route('quotes.create'), 'from' => '#0b2a30', 'to' => '#106672', 'slug' => 'energie-solaire'],
-        ['eyebrow' => 'Matériel professionnel', 'title' => 'Le bon matériel,', 'accent' => 'au bon prix', 'text' => 'Informatique, réseau, électricité, sécurité et outillage, livré à Abidjan ou à retirer gratuitement.', 'cta' => 'Voir le catalogue', 'url' => route('catalog'), 'from' => '#13232f', 'to' => '#1e3a5f', 'slug' => 'informatique'],
-        ['eyebrow' => 'Nos réalisations', 'title' => 'Des projets', 'accent' => 'livrés clés en main', 'text' => 'Centrales solaires, câblage réseau, vidéosurveillance : découvrez ce que nous avons réalisé.', 'cta' => 'Voir nos réalisations', 'url' => route('projects.index'), 'from' => '#1f1b2e', 'to' => '#3b2f5c', 'slug' => 'securite'],
+        ['eyebrow' => 'Climatisation', 'title' => 'Restez au frais', 'accent' => 'avec ATL Electronics', 'text' => 'Climatiseurs split et Inverter, livrés et installés par nos techniciens, avec garantie 24 mois.', 'cta' => 'Voir les climatiseurs', 'url' => route('catalog.category', 'climatisation'), 'from' => '#0b0542', 'to' => '#1800a6', 'slug' => 'climatisation'],
+        ['eyebrow' => 'TV & électroménager', 'title' => 'Équipez votre maison,', 'accent' => 'au meilleur prix', 'text' => 'Téléviseurs, réfrigérateurs, congélateurs et machines à laver, livrés à Abidjan ou à retirer gratuitement.', 'cta' => 'Voir le catalogue', 'url' => route('catalog'), 'from' => '#13086b', 'to' => '#3517c9', 'slug' => 'tv-audio'],
+        ['eyebrow' => 'Nos réalisations', 'title' => 'Des projets', 'accent' => 'livrés clés en main', 'text' => 'Climatisation de bureaux, centrales solaires, équipement d’hôtels : découvrez ce que nous avons réalisé.', 'cta' => 'Voir nos réalisations', 'url' => route('projects.index'), 'from' => '#0f172a', 'to' => '#15038a', 'slug' => 'energie-solaire'],
     ];
 @endphp
 
@@ -43,7 +43,7 @@
     <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
         @foreach($tiles as [$t, $sub, $url, $icon])
             <a href="{{ $url }}" class="flex-1 min-w-52 flex items-center gap-3 bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-slate-100 hover:border-brand-200 hover:shadow transition">
-                <span class="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-brand-600 text-white"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg></span>
+                <span class="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-brand-700 text-white"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg></span>
                 <span class="leading-tight min-w-0"><span class="block font-bold text-slate-900 truncate">{{ $t }}</span><span class="block text-xs text-slate-500 truncate">{{ $sub }}</span></span>
             </a>
         @endforeach
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
             @foreach($categories as $c)
                 <a href="{{ route('catalog.category', $c) }}" class="group bg-white rounded-2xl p-4 text-center border border-slate-100 shadow-sm hover:border-brand-200 hover:shadow transition">
-                    <span class="mx-auto w-14 h-14 grid place-items-center rounded-full bg-brand-50 text-brand-700 group-hover:bg-brand-600 group-hover:text-white transition"><x-cat-icon :slug="$c->slug" class="w-7 h-7" /></span>
+                    <span class="mx-auto w-14 h-14 grid place-items-center rounded-full bg-brand-50 text-brand-700 group-hover:bg-brand-800 group-hover:text-white transition"><x-cat-icon :slug="$c->slug" class="w-7 h-7" /></span>
                     <span class="block mt-2 text-sm font-semibold leading-tight">{{ $c->name }}</span>
                     <span class="block text-xs text-slate-400">{{ $c->products_count }} produit(s)</span>
                 </a>

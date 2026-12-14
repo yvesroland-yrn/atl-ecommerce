@@ -4,18 +4,18 @@
 @source '../views';
 
 @theme {
-    --color-brand-50: #ecfbfc;
-    --color-brand-100: #cff3f5;
-    --color-brand-200: #a3e6eb;
-    --color-brand-300: #67d1da;
-    --color-brand-400: #2fb5c2;
-    --color-brand-500: #1499a7;
-    --color-brand-600: #0f7f8c;
-    --color-brand-700: #106672;
-    --color-brand-800: #13545e;
-    --color-brand-900: #143f47;
-    --color-brand-950: #0b2a30;
-    --color-page: #eaf2f9;
+    --color-brand-50: #eef0ff;
+    --color-brand-100: #e0e2ff;
+    --color-brand-200: #c7c8ff;
+    --color-brand-300: #a5a2fb;
+    --color-brand-400: #7f76f3;
+    --color-brand-500: #5a48e6;
+    --color-brand-600: #3517c9;
+    --color-brand-700: #1800a6;
+    --color-brand-800: #15038a;
+    --color-brand-900: #13086b;
+    --color-brand-950: #0b0542;
+    --color-page: #eef1fb;
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 }
 
@@ -32,7 +32,7 @@
     .btn, .btn-primary, .btn-dark, .btn-light, .btn-danger {
         @apply inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
     }
-    .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700 rounded-full; }
+    .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-800 rounded-full; }
     .btn-accent { @apply inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition bg-amber-400 text-slate-900 hover:bg-amber-300; }
     .btn-dark { @apply bg-slate-800 text-white hover:bg-slate-700; }
     .btn-light { @apply bg-white border border-slate-200 hover:bg-slate-50; }
