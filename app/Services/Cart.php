@@ -57,11 +57,17 @@ class Cart
         }
 
         return Product::published()->whereIn('id', array_keys($items))->get()
-            ->map(fn (Product $p) => (object) [
-                'product' => $p,
-                'quantity' => $items[$p->id],
-                'total' => $p->price * $items[$p->id],
-            ])->values();
+            ->map(function (Product $p) use ($items) {
+                $unit = $p->unitPriceFor(auth()->user(), $items[$p->id]);
+
+                return (object) [
+                    'product' => $p,
+                    'quantity' => $items[$p->id],
+                    'unit_price' => $unit,
+                    'wholesale' => $unit < $p->price && auth()->user()?->isWholesaler(),
+                    'total' => $unit * $items[$p->id],
+                ];
+            })->values();
     }
 
     public function subtotal(): int

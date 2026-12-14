@@ -18,6 +18,7 @@ class DashboardController extends Controller
             'pending' => Order::where('status', 'en_attente')->count(),
             'month_revenue' => (clone $active)->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('total'),
             'customers' => User::where('is_admin', false)->count(),
+            'wholesale_pending' => User::where('account_type', 'grossiste')->where('wholesale_status', 'en_attente')->count(),
             'out_of_stock' => Product::published()->where('stock', 0)->count(),
             'new_quotes' => QuoteRequest::where('status', 'nouveau')->count(),
         ];

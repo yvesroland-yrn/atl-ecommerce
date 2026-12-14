@@ -42,7 +42,11 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users'],
             'phone' => ['required', 'string', 'max:40'],
             'password' => ['required', 'confirmed', PasswordRule::min(8)],
+            'account_type' => ['nullable', 'in:particulier,grossiste'],
+            'company' => ['nullable', 'required_if:account_type,grossiste', 'string', 'max:150'],
         ]);
+        $data['account_type'] ??= 'particulier';
+        $data['wholesale_status'] = $data['account_type'] === 'grossiste' ? 'en_attente' : null;
         $cart = session('cart');
         $user = User::create($data);
         Auth::login($user);
@@ -51,7 +55,11 @@ class AuthController extends Controller
             session(['cart' => $cart]);
         }
 
-        return redirect()->intended(route('home'))->with('success', 'Bienvenue '.$user->name.' ! Votre compte est créé.');
+        $message = $user->isPendingWholesaler()
+            ? 'Bienvenue '.$user->name.' ! Votre compte grossiste est créé : nous le validons rapidement, puis vous verrez nos prix de gros.'
+            : 'Bienvenue '.$user->name.' ! Votre compte est créé.';
+
+        return redirect()->intended(route('home'))->with('success', $message);
     }
 
     public function logout(Request $request)

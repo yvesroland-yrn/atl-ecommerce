@@ -23,7 +23,7 @@ class Order extends Model
 
     protected $fillable = [
         'number', 'user_id', 'status', 'delivery_method', 'customer_name', 'phone', 'address', 'city',
-        'subtotal', 'shipping_fee', 'total', 'payment_method', 'notes',
+        'subtotal', 'shipping_fee', 'total', 'payment_method', 'notes', 'is_wholesale',
     ];
 
     public function user(): BelongsTo

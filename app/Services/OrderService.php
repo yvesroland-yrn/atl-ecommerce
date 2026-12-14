@@ -33,7 +33,7 @@ class OrderService
                 if ($product->stock < $qty) {
                     throw ValidationException::withMessages(['cart' => "Stock insuffisant pour « {$product->title} » ({$product->stock} disponible(s))."]);
                 }
-                $subtotal += $product->price * $qty;
+                $subtotal += $product->unitPriceFor($user, $qty) * $qty;
             }
 
             $shipping = $data['delivery_method'] === 'livraison' ? config('shop.shipping_fee') : 0;
@@ -52,16 +52,18 @@ class OrderService
                 'total' => $subtotal + $shipping,
                 'payment_method' => $data['delivery_method'] === 'livraison' ? 'a_la_livraison' : 'en_boutique',
                 'notes' => $data['notes'] ?? null,
+                'is_wholesale' => $user->isWholesaler(),
             ]);
 
             foreach ($items as $id => $qty) {
                 $product = $products[$id];
+                $unit = $product->unitPriceFor($user, $qty);
                 $order->items()->create([
                     'product_id' => $id,
                     'title' => $product->title,
-                    'unit_price' => $product->price,
+                    'unit_price' => $unit,
                     'quantity' => $qty,
-                    'line_total' => $product->price * $qty,
+                    'line_total' => $unit * $qty,
                 ]);
                 $product->decrement('stock', $qty);
             }

@@ -67,6 +67,8 @@ class ProductController extends Controller
             'warranty' => ['nullable', 'string', 'max:100'],
             'price' => ['required', 'integer', 'min:0'],
             'old_price' => ['nullable', 'integer', 'min:0'],
+            'wholesale_price' => ['nullable', 'integer', 'min:0', 'lt:price'],
+            'wholesale_min_qty' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'stock' => ['required', 'integer', 'min:0'],
             'image_url' => ['nullable', 'url', 'max:500'],
         ]);

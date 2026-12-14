@@ -66,6 +66,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/commandes/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/commandes/{order}/statut', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
     Route::get('/clients', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::patch('/clients/{user}/grossiste', [Admin\CustomerController::class, 'wholesale'])->name('customers.wholesale');
     Route::resource('realisations', Admin\ProjectController::class)->parameters(['realisations' => 'project'])->names('projects')->except('show');
     Route::get('/devis', [Admin\QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/devis/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');

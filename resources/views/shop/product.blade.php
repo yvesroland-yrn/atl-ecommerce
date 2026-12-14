@@ -15,6 +15,17 @@
                 <span class="text-3xl font-extrabold">{{ fcfa($product->price) }}</span>
                 @if($product->old_price && $product->old_price > $product->price)<span class="text-lg text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
             </div>
+            <div class="mt-2">
+                @if($product->hasWholesalePrice())
+                    @if(auth()->user()?->isWholesaler())
+                        <p class="inline-flex items-center gap-2 rounded-xl bg-indigo-50 border border-indigo-100 px-3 py-2 text-sm text-indigo-800"><strong>Prix de gros : {{ fcfa($product->wholesale_price) }}</strong> à partir de {{ $product->wholesale_min_qty }} unité(s)</p>
+                    @elseif(auth()->user()?->isPendingWholesaler())
+                        <p class="text-sm text-slate-500">Votre compte grossiste est en cours de validation : les prix de gros s'afficheront ensuite.</p>
+                    @else
+                        <p class="text-sm text-slate-500">Revendeur ? <a href="{{ route('register', ['type' => 'grossiste']) }}" class="text-brand-700 font-semibold hover:underline">Créez un compte grossiste</a> pour voir nos prix de gros.</p>
+                    @endif
+                @endif
+            </div>
             @if($product->inStock())
                 <form method="POST" action="{{ route('cart.add', $product) }}" class="mt-6 flex gap-3" x-data="{ q: 1 }">
                     @csrf

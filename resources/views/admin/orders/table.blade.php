@@ -3,7 +3,7 @@
     <tbody>
     @forelse($orders as $o)
         <tr class="hover:bg-slate-50">
-            <td><a href="{{ route('admin.orders.show', $o) }}" class="font-mono text-amber-700 hover:underline">{{ $o->number }}</a></td>
+            <td><a href="{{ route('admin.orders.show', $o) }}" class="font-mono text-amber-700 hover:underline">{{ $o->number }}</a>@if($o->is_wholesale) <span class="badge bg-indigo-100 text-indigo-700">Grossiste</span>@endif</td>
             <td class="whitespace-nowrap">{{ $o->created_at->format('d/m H:i') }}</td>
             <td>{{ $o->customer_name }}<div class="text-xs text-slate-500">{{ $o->phone }}</div></td>
             <td>{{ $o->delivery_method === 'livraison' ? '🚚 '.$o->city : '🏪 Retrait' }}</td>

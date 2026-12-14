@@ -16,7 +16,8 @@
                         <a href="{{ route('product.show', $line->product) }}" class="w-16 shrink-0"><x-cover :product="$line->product" size="sm" /></a>
                         <div class="flex-1 min-w-0">
                             <a href="{{ route('product.show', $line->product) }}" class="font-semibold hover:text-brand-700">{{ $line->product->title }}</a>
-                            <p class="text-sm text-slate-500">{{ fcfa($line->product->price) }} · {{ $line->product->stock }} en stock</p>
+                            <p class="text-sm text-slate-500">{{ fcfa($line->unit_price) }}@if($line->wholesale) <span class="badge bg-indigo-100 text-indigo-700">Prix de gros</span>@endif · {{ $line->product->stock }} en stock</p>
+                            @if(auth()->user()?->isWholesaler() && $line->product->hasWholesalePrice() && ! $line->wholesale)<p class="text-xs text-indigo-700">Prix de gros {{ fcfa($line->product->wholesale_price) }} à partir de {{ $line->product->wholesale_min_qty }} unités</p>@endif
                         </div>
                         <form method="POST" action="{{ route('cart.update', $line->product) }}" class="flex items-center gap-1">
                             @csrf @method('PATCH')

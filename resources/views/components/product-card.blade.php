@@ -12,6 +12,7 @@
         <div class="leading-tight">
             <span class="font-extrabold text-brand-700">{{ fcfa($product->price) }}</span>
             @if($product->old_price && $product->old_price > $product->price)<span class="block text-[11px] text-slate-400 line-through">{{ fcfa($product->old_price) }}</span>@endif
+            @if(auth()->user()?->isWholesaler() && $product->hasWholesalePrice())<span class="block text-[11px] font-semibold text-indigo-700">Gros : {{ fcfa($product->wholesale_price) }} (min. {{ $product->wholesale_min_qty }})</span>@endif
         </div>
         @if($product->inStock())
             <form method="POST" action="{{ route('cart.add', $product) }}">@csrf

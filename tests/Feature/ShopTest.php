@@ -164,4 +164,33 @@ class ShopTest extends TestCase
             ->assertSessionHasErrors('website');
         $this->assertDatabaseCount('quote_requests', 0);
     }
+
+    public function test_validated_wholesaler_gets_wholesale_price_from_min_quantity(): void
+    {
+        $product = $this->product(20, 100000);
+        $product->update(['wholesale_price' => 85000, 'wholesale_min_qty' => 5]);
+        $pending = User::factory()->create(['account_type' => 'grossiste', 'company' => 'X', 'wholesale_status' => 'en_attente']);
+        $wholesaler = User::factory()->create(['account_type' => 'grossiste', 'company' => 'Y', 'wholesale_status' => 'valide']);
+
+        $this->assertSame(100000, $product->unitPriceFor(null, 10));
+        $this->assertSame(100000, $product->unitPriceFor($pending, 10));
+        $this->assertSame(100000, $product->unitPriceFor($wholesaler, 4));
+        $this->assertSame(85000, $product->unitPriceFor($wholesaler, 5));
+
+        $order = app(\App\Services\OrderService::class)->place($wholesaler, [$product->id => 6], ['delivery_method' => 'retrait', 'customer_name' => 'Y', 'phone' => '1']);
+        $this->assertTrue($order->is_wholesale);
+        $this->assertSame(510000, $order->subtotal);
+    }
+
+    public function test_wholesale_registration_needs_admin_validation(): void
+    {
+        $this->post('/inscription', ['name' => 'Revendeur', 'email' => 'rev@example.com', 'phone' => '0700', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'account_type' => 'grossiste', 'company' => 'Rev SARL'])->assertRedirect();
+        $user = User::where('email', 'rev@example.com')->first();
+        $this->assertTrue($user->isPendingWholesaler());
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->patch(route('admin.customers.wholesale', $user), ['status' => 'valide'])->assertRedirect();
+        $this->assertTrue($user->fresh()->isWholesaler());
+    }
 }

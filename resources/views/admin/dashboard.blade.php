@@ -6,7 +6,7 @@
     <x-stat label="En attente" :value="$stats['pending']" hint="à confirmer par téléphone" :tone="$stats['pending'] ? 'red' : 'slate'" />
     <x-stat label="CA du mois" :value="fcfa($stats['month_revenue'])" hint="hors commandes annulées" />
     <x-stat label="Devis à traiter" :value="$stats['new_quotes']" :tone="$stats['new_quotes'] ? 'red' : 'slate'" />
-    <x-stat label="Clients" :value="$stats['customers']" />
+    <x-stat label="Clients" :value="$stats['customers']" :hint="$stats['wholesale_pending'] ? $stats['wholesale_pending'].' grossiste(s) à valider' : null" :tone="$stats['wholesale_pending'] ? 'red' : 'slate'" />
     <x-stat label="Produits en rupture" :value="$stats['out_of_stock']" :tone="$stats['out_of_stock'] ? 'red' : 'slate'" />
 </div>
 <div class="grid lg:grid-cols-3 gap-6 mt-6">

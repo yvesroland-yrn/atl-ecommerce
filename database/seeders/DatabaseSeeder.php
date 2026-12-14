@@ -21,6 +21,10 @@ class DatabaseSeeder extends Seeder
         $admin = User::create(['name' => 'Gérant ATL', 'email' => 'admin@atl.test', 'phone' => '0700000000', 'password' => 'password']);
         $admin->forceFill(['is_admin' => true])->save();
         $client = User::create(['name' => 'Fatou Diabaté', 'email' => 'client@atl.test', 'phone' => '0701020304', 'password' => 'password']);
+        User::create(['name' => 'Moussa Traoré', 'email' => 'grossiste@atl.test', 'phone' => '0102030405', 'password' => 'password',
+            'account_type' => 'grossiste', 'company' => 'Traoré Distribution', 'wholesale_status' => 'valide']);
+        User::create(['name' => 'Aïcha Bamba', 'email' => 'revendeur@atl.test', 'phone' => '0506070809', 'password' => 'password',
+            'account_type' => 'grossiste', 'company' => 'Bamba Électro (Daloa)', 'wholesale_status' => 'en_attente']);
         $client2 = User::create(['name' => 'Jean-Marc N\'Dri', 'email' => 'jm@atl.test', 'phone' => '0505060708', 'password' => 'password']);
 
         $cats = collect(['Climatisation', 'TV & audio', 'Électroménager', 'Informatique', 'Énergie solaire', 'Sécurité & réseau'])
@@ -106,6 +110,12 @@ class DatabaseSeeder extends Seeder
                     $project->update(['image_url' => $url]);
                 }
             }
+        }
+
+        // Prix de gros : environ 12 % de moins que le prix public, dès 5 unités (3 pour les gros appareils).
+        foreach (Product::all() as $product) {
+            $min = $product->price >= 300000 ? 3 : 5;
+            $product->update(['wholesale_price' => (int) (round($product->price * 0.88 / 500) * 500), 'wholesale_min_qty' => $min]);
         }
 
         $p = Product::pluck('id', 'slug');

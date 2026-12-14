@@ -69,7 +69,14 @@
 </header>
 
 <main class="flex-1">
-    <div class="max-w-7xl mx-auto px-4 pt-4">@include('partials.flash')</div>
+    <div class="max-w-7xl mx-auto px-4 pt-4">
+        @include('partials.flash')
+        @if(auth()->user()?->isPendingWholesaler())
+            <div class="mb-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">Votre compte grossiste ({{ auth()->user()->company }}) est en attente de validation. Vous verrez nos prix de gros dès qu'il sera validé.</div>
+        @elseif(auth()->user()?->isWholesaler())
+            <div class="mb-3 rounded-2xl bg-indigo-50 border border-indigo-100 px-4 py-2.5 text-sm text-indigo-900">Espace grossiste · {{ auth()->user()->company }} : les prix de gros s'appliquent automatiquement à partir des quantités minimum.</div>
+        @endif
+    </div>
     @yield('content')
 </main>
 
@@ -100,6 +107,7 @@
                 <li><a class="hover:text-white" href="{{ route('pages.terms') }}">Conditions de vente</a></li>
                 <li><a class="hover:text-white" href="{{ route('catalog') }}">Tout le matériel</a></li>
                 <li><a class="hover:text-white" href="{{ route('account.orders') }}">Suivre ma commande</a></li>
+                <li><a class="hover:text-white" href="{{ route('register', ['type' => 'grossiste']) }}">Devenir revendeur (compte grossiste)</a></li>
             </ul>
         </div>
         <div>

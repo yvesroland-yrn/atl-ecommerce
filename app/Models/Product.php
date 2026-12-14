@@ -12,7 +12,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'title', 'slug', 'brand', 'sku', 'description', 'specs', 'warranty',
-        'price', 'old_price', 'stock', 'image_url', 'is_featured', 'is_published',
+        'price', 'old_price', 'stock', 'image_url', 'is_featured', 'is_published', 'wholesale_price', 'wholesale_min_qty',
     ];
 
     protected function casts(): array
@@ -23,6 +23,8 @@ class Product extends Model
             'stock' => 'integer',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
+            'wholesale_price' => 'integer',
+            'wholesale_min_qty' => 'integer',
         ];
     }
 
@@ -83,5 +85,20 @@ class Product extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function hasWholesalePrice(): bool
+    {
+        return $this->wholesale_price !== null && $this->wholesale_price > 0 && $this->wholesale_price < $this->price;
+    }
+
+    /** Prix unitaire appliqué : prix de gros pour un grossiste validé à partir de la quantité minimum, sinon prix public. */
+    public function unitPriceFor(?User $user, int $quantity = 1): int
+    {
+        if ($user?->isWholesaler() && $this->hasWholesalePrice() && $quantity >= max(1, (int) $this->wholesale_min_qty)) {
+            return (int) $this->wholesale_price;
+        }
+
+        return (int) $this->price;
     }
 }
