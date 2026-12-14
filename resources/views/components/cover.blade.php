@@ -5,7 +5,7 @@
 @endphp
 <div {{ $attributes->merge(['class' => 'relative aspect-square w-full overflow-hidden rounded-2xl']) }} style="background: {{ $bg }}">
     @if($product->image_url)
-        <img src="{{ $product->image_url }}" alt="{{ $product->title }}" class="absolute inset-0 h-full w-full object-contain p-3" loading="lazy">
+        <img src="{{ $product->image_url }}" alt="{{ $product->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
     @else
         <div class="absolute inset-0 grid place-items-center" style="color: {{ $fg }}">
             <x-cat-icon :slug="$product->category?->slug" class="w-1/2 h-1/2 opacity-80" />

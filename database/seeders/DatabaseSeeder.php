@@ -65,6 +65,41 @@ class DatabaseSeeder extends Seeder
                 'completed_on' => $date, 'is_featured' => $feat, 'is_published' => true, 'summary' => $summary, 'description' => $desc]);
         }
 
+        // Photos de démonstration libres de droits (Unsplash), affichées par URL.
+        $photos = [
+            'Ordinateur portable 15,6" Core i5' => 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80&auto=format&fit=crop',
+            'Imprimante multifonction laser' => 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&q=80&auto=format&fit=crop',
+            'Onduleur 1500 VA' => 'https://images.unsplash.com/photo-1716062890647-60feae0609d0?w=800&q=80&auto=format&fit=crop',
+            'Switch 24 ports Gigabit' => 'https://images.unsplash.com/photo-1691435828932-911a7801adfb?w=800&q=80&auto=format&fit=crop',
+            "Point d'accès Wi-Fi 6 plafonnier" => 'https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&q=80&auto=format&fit=crop',
+            'Câble réseau Cat6 (bobine 305 m)' => 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&q=80&auto=format&fit=crop',
+            'Panneau solaire 450 W monocristallin' => 'https://images.unsplash.com/photo-1558449028-b53a39d100fc?w=800&q=80&auto=format&fit=crop',
+            'Onduleur hybride 5 kW' => 'https://images.unsplash.com/photo-1780445392417-68b9dccc45f2?w=800&q=80&auto=format&fit=crop',
+            'Batterie lithium 48 V 100 Ah' => 'https://images.unsplash.com/photo-1592318348310-f31b61a931c8?w=800&q=80&auto=format&fit=crop',
+            'Coffret électrique 12 modules' => 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?w=800&q=80&auto=format&fit=crop',
+            'Disjoncteur différentiel 40 A 30 mA' => 'https://images.unsplash.com/photo-1566417110090-6b15a06ec800?w=800&q=80&auto=format&fit=crop',
+            'Kit vidéosurveillance 4 caméras' => 'https://images.unsplash.com/photo-1496368077930-c1e31b4e5b44?w=800&q=80&auto=format&fit=crop',
+            'Caméra IP dôme 4 MP' => 'https://images.unsplash.com/photo-1528312635006-8ea0bc49ec63?w=800&q=80&auto=format&fit=crop',
+            'Perforateur SDS-Plus 800 W' => 'https://images.unsplash.com/photo-1770763233593-74dfd0da7bf0?w=800&q=80&auto=format&fit=crop',
+            'Multimètre numérique' => 'https://images.unsplash.com/photo-1619345371662-fccc15cc4814?w=800&q=80&auto=format&fit=crop',
+        ];
+        foreach ($photos as $title => $url) {
+            Product::where('title', $title)->update(['image_url' => $url]);
+        }
+        $projectPhotos = [
+            'energie' => 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=800&q=80&auto=format&fit=crop',
+            'reseau' => 'https://images.unsplash.com/photo-1698668975271-2ba9a323be6b?w=800&q=80&auto=format&fit=crop',
+            'securite' => 'https://images.unsplash.com/photo-1618482914248-29272d021005?w=800&q=80&auto=format&fit=crop',
+            'informatique' => 'https://images.unsplash.com/photo-1569653402334-2e98fbaa80ee?w=800&q=80&auto=format&fit=crop',
+        ];
+        foreach (Project::all() as $project) {
+            foreach ($projectPhotos as $key => $url) {
+                if (str_contains(Str::slug($project->sector ?? ''), $key)) {
+                    $project->update(['image_url' => $url]);
+                }
+            }
+        }
+
         $p = Product::pluck('id', 'slug');
         $o1 = $orders->place($client, [$p['ordinateur-portable-156-core-i5'] => 1, $p['onduleur-1500-va'] => 1], ['delivery_method' => 'livraison', 'customer_name' => $client->name, 'phone' => $client->phone, 'address' => 'Riviera 2, près de la pharmacie', 'city' => 'Cocody']);
         $orders->changeStatus($o1, 'livree');
